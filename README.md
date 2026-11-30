@@ -2,7 +2,9 @@
 
 Group project, Rapid Prototyping with AI, IE University.
 
-**MatchWise** shows US undergraduates only the jobs and internships they actually fit, verified and explained, with no employer-paid placement. Four questions in, at most five openings out. Every opening has a live link, the posting's own deadline, and the employer's work-authorisation line quoted word for word. The student marks each one "fits me" or "does not fit me".
+**MatchWise** shows early-career job seekers in the US, students and recent graduates, only the jobs and internships they actually fit, verified and explained, with no employer-paid placement. Four questions in, up to 10 openings out. Every opening has a live link, the posting's own deadline, and the employer's work-authorisation line quoted word for word. The job seeker marks each one "fits me" or "does not fit me", and saves the ones they would apply to. $4.99 once, paid by the job seeker (decision log entries 29 to 32, from the final presentation deck).
+
+**Every number for the deck, with its source:** [docs/presentation-numbers.md](docs/presentation-numbers.md).
 
 **The app:** [prototype/matchwise](prototype/matchwise/README.md). **Start reading here:** [specs/mission.md](specs/mission.md), then [decision log entry 24](evidence-log/decision-log.md).
 
@@ -12,12 +14,12 @@ Group project, Rapid Prototyping with AI, IE University.
 
 | Criterion | Weight | Before | Now | Still owed |
 |---|---|---|---|---|
-| Venture traceability | 5% | Mostly there | Decision log entries 23 to 28 trace the build back to the spec, including where it departs from the plan | Team confirms entries 24, 26 and 28 |
-| Spec-driven build | 8% | Spec, no briefs, no tests run, no reviewed commits | 3 build briefs, each mapped to R1 to R10 and to the tests that decide them. 19 tests run, 19 pass. Small commits on a branch, merged by pull request: [briefs](specs/2026-11-30-matchwise-build/briefs.md), [test cases](specs/2026-11-30-matchwise-build/test-cases.md), [review](specs/2026-11-30-matchwise-build/review.md) | A team member reviews and approves the pull request. `pnpm build` run on a laptop |
-| End-to-end feature | 7% | Nothing | Four questions → checked shortlist → fits-me marks → fit rate, in [prototype/matchwise](prototype/matchwise/README.md) | One full session run on a laptop and recorded in test-cases.md |
+| Venture traceability | 5% | Mostly there | Decision log entries 23 to 33 trace the build back to the spec, including where it departs from the plan and where the deck changed it (entries 29 to 32: 10 jobs, recent graduates, save metric 11 of 15, $4.99 paid by the job seeker) | Team confirms entries 24, 26 and 28 to 33 |
+| Spec-driven build | 8% | Spec, no briefs, no tests run, no reviewed commits | 3 build briefs, each mapped to R1 to R10 and to the tests that decide them. 23 tests run, 23 pass; `pnpm build` passes on a laptop. Small commits on a branch: [briefs](specs/2026-11-30-matchwise-build/briefs.md), [test cases](specs/2026-11-30-matchwise-build/test-cases.md), [review](specs/2026-11-30-matchwise-build/review.md) | A team member reviews and approves the pull request |
+| End-to-end feature | 7% | Nothing | Four questions → shortlist from 15 live US job boards → fits-me and save marks → report, in [prototype/matchwise](prototype/matchwise/README.md). Run on a laptop through the API on 30 November: two searches, a save, the report ([test-cases.md](specs/2026-11-30-matchwise-build/test-cases.md)) | A full session clicked through in a browser |
 | Remote deployment | 3% | Nothing | Steps written: [DEPLOY.md](prototype/matchwise/DEPLOY.md) | Deploy to Vercel (about 30 minutes, €0) and put the address here |
-| Validation against a ground-truth set | 7% | Nothing | 13 labelled cases from run 01, scored by `pnpm ground-truth`: 13 of 13. [Run 05](evidence-log/test-runs/run-05-ground-truth.md) | Confirm the 13 labels; add 20+ cases from fresh postings, labelled before the run |
-| User testing and iteration | 8% | Weak: a survey is not a prototype test | Protocol and tally sheets for two rounds: [round 1](evidence-log/user-testing/round-1.md), [round 2](evidence-log/user-testing/round-2.md) | Round 1 with at least 3 real students, one change, round 2 retest |
+| Validation against a ground-truth set | 7% | Nothing | Answer key of run 01's 12 human verdicts, scored by `pnpm answer-key`: **11 of 12 before a rule fix, 12 of 12 after, 0 closed or fake shown as good**. Plus 13 rule-level cases, 13 of 13. [Run 05](evidence-log/test-runs/run-05-ground-truth.md) | Linda confirms the Capital One label; add cases from fresh postings, labelled before the run |
+| User testing and iteration | 8% | Weak: a survey is not a prototype test | Protocol and tally sheets for two rounds: [round 1](evidence-log/user-testing/round-1.md), [round 2](evidence-log/user-testing/round-2.md). The app now records the deck's metric (saved a job) and time to shortlist | **Not run.** Round 1, one change, round 2; then the 15-person pilot (target 11 of 15) |
 | Security and safety | 4% | Only `.gitignore` | [SECURITY.md](SECURITY.md): no secrets in code, server-only keys, row level security, closed report, input checks, rate limit, no model in the checks | Run `pnpm audit` before deploying |
 | Agent use and next decision | 3% | Nothing recorded for the build | Every agent step in the [AI usage log](evidence-log/ai-usage-log.md), including the AI's mistake with LinkedIn. Next decision in decision log entry 28 | Team assigns owners and dates to entry 28 |
 

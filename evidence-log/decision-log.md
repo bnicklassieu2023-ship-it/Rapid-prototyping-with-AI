@@ -274,3 +274,44 @@ It exists because a venture log that only records what we built reads as a list 
 - **What we want to validate:** the riskiest assumption, that students judge the shortlist as accurate. Metric and rule unchanged: median fit rate, 70% to pass.
 - **What has to happen first:** deploy the app (prototype/matchwise/DEPLOY.md), replace the seed job boards with US intern employers, re-check the hand-checked postings, then run round 1 with at least 3 real students ([user-testing/round-1.md](user-testing/round-1.md)), change one thing, and retest ([user-testing/round-2.md](user-testing/round-2.md)).
 - **The decision it feeds:** the three-branch rule in validation.md. Continue, rewrite the matching rules, or stop.
+
+## 29. Up to 10 jobs per shortlist, not 5
+**30 November 2026.** Team decision, taken in the final presentation deck. Replaces R10 (five openings) in [requirements.md](../specs/2026-10-08-verified-shortlist/requirements.md).
+
+- **Why:** the Persona rehearsal flagged that five results may read as a weak search, and the deck commits to up to 10.
+- **What we wanted to validate:** nothing yet. No student has seen either size.
+- **Result:** `SHORTLIST_SIZE` is 10 and the live-check cap is 20 (`src/lib/match.ts`), each with a test. A search checks at most 20 links one after another, with a 10-second timeout each, so the worst case is longer than before.
+- **Right or wrong:** open. "Up to" matters: the first real search, marketing in New York for a junior, returned 4 (see [docs/presentation-numbers.md](../docs/presentation-numbers.md)).
+- **Cut or added:** cut the fixed five. Added the larger cap.
+
+## 30. Recent graduates are served, not only current undergraduates
+**30 November 2026.** Team decision, taken in the deck. Widens [mission.md](../specs/mission.md) "US undergraduates" to early-career job seekers in the US: students and recent graduates.
+
+- **Why:** the deck's customer is early-career job seekers, and 42% of recent graduates are underemployed (mission.md, New York Fed).
+- **What we wanted to validate:** nothing yet. No recent graduate has been interviewed or tested.
+- **Result:** "Recent graduate" is a fifth year option. A recent graduate is left out of postings that name a current class year, and shown where the posting names graduates or names no year. Current students are treated as before. Tests in `verify.test.ts` and `match.test.ts`.
+- **Right or wrong:** open. All our evidence (survey, interviews, personas) is from students. The non-goal "no experienced hires" still holds.
+- **Cut or added:** added the option and the rule.
+
+## 31. The main metric is "saved at least one job I would apply to", pilot target 11 of 15
+**30 November 2026.** Team decision, taken in the deck. Replaces the median fit rate of 70% across five students as the one metric in [experiment-card.md](experiment-card.md) v0.2 and [validation.md](../specs/2026-10-08-verified-shortlist/validation.md).
+
+- **Why:** a saved job is a behaviour, closer to what we want students to do than a "fits me" judgement.
+- **What we want to validate:** that at least 11 of 15 pilot testers open their shortlist and save at least one job they would apply to. Safety checks alongside it: every link works, no made-up details, shortlist in under 3 minutes.
+- **Result:** each card has "Save — I'd apply". The mark stores `saved`, the run stores seconds from the first answer to the shortlist, and `/api/report` gives testers with a saved job, total testers and the median seconds. With no accounts, one search session counts as one tester. The fit rate is still computed and reported. It is no longer the pass rule.
+- **Right or wrong:** changed **before** any tester, which is the only honest time to change a pass rule. The 11 of 15 threshold has no evidence behind it yet, and the pilot has not run.
+- **Cut or added:** cut the fit rate as the pass rule. Added the save mark, the timing and the report fields.
+
+## 32. Price: $4.99 once, paid by the job seeker, replacing the university licence
+**30 November 2026.** Team decision, taken in the deck. Replaces Funnel B's university licence in [market-research.md](market-research.md), which test run 02 had already contradicted (Handshake charges universities about $8,000 against our assumed $18,000).
+
+- **Why:** no careers office has been contacted (0 of 2), and run 02 undercut the licence price.
+- **What we want to validate:** whether a job seeker pays $4.99. Nothing in the app charges anyone yet.
+- **Right or wrong:** open, and unevidenced. The payment questions were cut from the survey ([survey.md](survey.md)), and the one cost remark came from a single respondent answering "money". **Against it:** 16 of 21 survey respondents (76%) said they would use it through their university, the channel this drops. Paid by the job seeker keeps the non-goal intact: no employer pays to appear.
+- **Cut or added:** cut the university licence as the revenue line. No payment is built.
+
+## 33. Real job boards, and the E-Verify rule tightened by the answer key
+**30 November 2026.** Claude Code, asked by José. Closes the open point in entry 25.
+
+- **Result:** `boards.ts` now lists 15 US employers whose public board API answered on 30 November with early-career postings. Most of those postings state nothing about work authorisation, so entry 26 leaves them out: see the counts in [docs/presentation-numbers.md](../docs/presentation-numbers.md). Scoring the rules against run 01's 12 verdicts found one miss (Constellation Brands, an E-Verify sentence read as "will not sponsor"). The rule was fixed: [run 05](test-runs/run-05-ground-truth.md), second run.
+- **Right or wrong:** entry 26's cost is now visible: most tech-company postings are left out. The team should decide whether to keep it.

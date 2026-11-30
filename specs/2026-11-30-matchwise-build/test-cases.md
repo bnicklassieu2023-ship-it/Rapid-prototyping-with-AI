@@ -30,3 +30,22 @@ A check that the tests can fail: one ground-truth label was changed on purpose (
 | Deployed app works | See [../../prototype/matchwise/DEPLOY.md](../../prototype/matchwise/DEPLOY.md) | Team | **NOT RUN** |
 | Round 1 with at least 3 real students | [../../evidence-log/user-testing/round-1.md](../../evidence-log/user-testing/round-1.md) | Team | **NOT RUN** |
 | Retest after one change | [../../evidence-log/user-testing/round-2.md](../../evidence-log/user-testing/round-2.md) | Team | **NOT RUN** |
+
+## Run 30 November 2026, evening: the deck changes
+
+Run by Claude Code (Claude Opus 5.5) on José's laptop, Windows 11, Node 24.22.1, pnpm 10.33.4 through corepack.
+
+| Case | Command | Result |
+|---|---|---|
+| Unit tests | `pnpm test` | **23 run, 23 pass, 0 fail.** New: R4 live-check cap, recent graduate (2), save metric. Changed: R10 now asserts 10 |
+| Rule-level ground truth | `pnpm ground-truth` | 13 of 13, 0 of 13 labels confirmed by a person |
+| Answer key, run 01's 12 verdicts | `pnpm answer-key` | **11 of 12 before the E-Verify fix, 12 of 12 after.** 0 of 5 closed or fake shown as good, before and after. [Run 05](../../evidence-log/test-runs/run-05-ground-truth.md) |
+| Job boards answer | `pnpm boards` | 15 of 15 boards answered. Counts in [docs/presentation-numbers.md](../../docs/presentation-numbers.md) |
+| The app builds | `pnpm build` | **Pass** |
+| Search A: marketing, New York, junior, no sponsorship | POST /api/shortlist on `pnpm dev` | HTTP 200, 4 cards, none of them a marketing role (see presentation-numbers.md) |
+| Search B: marine biology, Anchorage, freshman, needs sponsorship | POST /api/shortlist on `pnpm dev` | HTTP 200, 0 cards: the empty state |
+| Save, and the rule that a saved job cannot be "does not fit" | POST /api/marks | `{"saved":true}`; the contradictory mark is refused with HTTP 400 |
+| Report is closed without the token | GET /api/report | HTTP 404 |
+| Report fields | GET /api/report with the token (local SQLite) | testersWithSavedJob, totalTesters, medianSecondsToShortlist present. **Values are from the smoke test above, not from testers** |
+
+**Still not run:** a session clicked through in a browser (the Save button was not clicked by a person), the deployed app, round 1, round 2, the 15-person pilot.

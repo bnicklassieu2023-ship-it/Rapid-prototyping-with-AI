@@ -27,3 +27,7 @@ A student says what they are looking for, we return a short list of verified ope
 - Whether verification earns trust, or students simply want fewer bad matches [Missing: the final survey, n=21, ties accuracy with explanation and provenance as trust conditions; the interviews are pending]
 - Whether students want the entry-level shift view [Missing: 15 of 21 in the final survey said it would change what they apply for, but the question described a version the spike shows is not buildable]
 - Whether the sharper pain is finding roles or never hearing back [Missing: raised by the Persona rehearsal, added to the interviews]
+
+## Revised 30 November 2026, by the final presentation deck
+
+The deck is now the vision. Where it differs from the text above, the deck wins, and the text above stays as the audit trail: early-career job seekers in the US, students **and recent graduates** (decision log entry 30); paid by the job seeker, **$4.99 once**, not by universities (entry 32). Shortlists of up to 10 (entry 29). Main metric: testers who save at least one job they would apply to, pilot target 11 of 15 (entry 31).
