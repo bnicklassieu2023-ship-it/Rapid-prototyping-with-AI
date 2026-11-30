@@ -1,53 +1,50 @@
-# IE Trabajo
+# MatchWise app
 
-A short list of real jobs for IE University students in Madrid. Students and
-professors sign in with their email (no password). They answer 10 questions,
-and the app shows public LinkedIn job postings that were actually opened. If
-LinkedIn returns nothing, the list is empty.
+Four questions in, up to five verified internships or entry-level jobs out, each marked "fits me" or "does not fit me". Built to [specs/2026-10-08-verified-shortlist](../../specs/2026-10-08-verified-shortlist/requirements.md); how it got here is in [decision log entry 24](../../evidence-log/decision-log.md).
 
-IE Trabajo is not IE's official job portal.
+## Run it on your computer
 
-## Run
+Needs Node 22.13 or newer and pnpm. Docker is optional.
 
 ```bash
+cd prototype/matchwise
 ./start.sh
 ```
 
-Open <http://127.0.0.1:3847>.
+Open <http://127.0.0.1:3847>. With Docker, data goes to a local Supabase; without it, to `.data/matchwise.sqlite`. Nothing goes to the cloud.
 
-Needs Node 22.13+ and pnpm. Docker is optional: with Docker, searches are saved
-in a local Supabase; without it, in a local SQLite file (`.data/`). The Grok key
-(`XAI_API_KEY`) is optional and can be added on the welcome page.
-
-## Frontend and backend
-
-It is one Next.js app. The two parts live in these folders:
-
-**Frontend** (what people see)
-
-- `src/app/**/page.tsx`, `src/app/layout.tsx`, `src/app/error.tsx` — pages
-- `src/components/` — UI components
-- `src/app/globals.css` — styles
-- `public/` — photos (`public/landing/`) and the demo video (`public/demo.mp4`)
-- `src/lib/onboarding.ts`, `src/lib/utils.ts`, `src/lib/questions.ts`, `src/lib/public-result.ts` — shared by the pages
-
-**Backend** (server and database)
-
-- `src/app/api/` — API routes (`session`, `research`, `runs`, `status`, `local-config`)
-- `src/lib/` server code — LinkedIn search, ranking, session cookie, storage (`store.ts`, `runs.ts`, `linkedin-jobs.ts`, `rank.ts`, `session.ts`, `grok*.ts`, `local-env.ts`, …)
-- `src/proxy.ts` — protects the signed-in pages
-- `supabase/` — local Supabase config and migrations
-- `start.sh` — starts the database and the app
-
-Config at the root (`package.json`, `pnpm-lock.yaml`, `next.config.ts`,
-`tsconfig.json`, `eslint.config.mjs`, `components.json`) is needed by both.
-
-The app ships with no data. The first run starts with an empty database.
-
-## Checks
+## Check it
 
 ```bash
+pnpm test           # 19 rule tests
+pnpm ground-truth   # scores the rules against ground-truth/cases.json, writes RESULTS.md
 pnpm lint
-pnpm test
 pnpm build
 ```
+
+## How a shortlist is made
+
+1. **Collect.** Postings from the public board APIs of the employers in `src/lib/boards.ts` (Greenhouse, Lever, Ashby), plus the hand-checked postings in `data/manual-postings.json`. No LinkedIn.
+2. **Filter, by rules only** (`src/lib/match.ts`, `src/lib/verify.ts`), and count every posting left out by reason:
+   internship or entry-level title → field in title or text → a place the student named → stated deadline not passed → class year allowed → work-authorisation line present → not "will not sponsor" if the student needs sponsorship.
+3. **Rank** by how well field and place match. Never by employer.
+4. **Check live** (one request each) in rank order until five pass.
+5. **Show** each card with its deadline or "deadline not stated", the work-authorisation line quoted, one why line, one uncertain line.
+
+## Before a test session
+
+- Replace the seed list in `src/lib/boards.ts` with US employers that hire undergraduate interns, and open each board once.
+- Re-check every row in `data/manual-postings.json` and update `checkedOn`.
+- Set `MATCHWISE_REPORT_TOKEN` to read the fit rate: `curl -H "Authorization: Bearer $MATCHWISE_REPORT_TOKEN" http://127.0.0.1:3847/api/report`.
+
+## Deploy
+
+See [DEPLOY.md](DEPLOY.md).
+
+## Where the parts live
+
+- `src/app/page.tsx`, `src/components/matchwise-app.tsx`: the one screen
+- `src/app/api/shortlist`, `api/marks`, `api/report`: the server
+- `src/lib/`: rules, sources, storage, fit rate, each with tests next to it
+- `supabase/migrations/`: database tables, with row level security
+- `ground-truth/`: labelled cases and the latest results

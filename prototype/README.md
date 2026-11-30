@@ -1,21 +1,17 @@
 # Prototype
 
-**This folder is deliberately empty until Session 16.**
+**MatchWise lives in [matchwise/](matchwise/).** It is a working app: four questions, up to five verified openings, "fits me" marking, and a fit-rate report. How to run it is in [matchwise/README.md](matchwise/README.md).
 
-The course repository structure keeps `prototype/` empty until the first build starts in Session 16. Nothing belongs here before then, and nothing is here.
+## Where it came from, and why it is allowed here
 
-## Why this file exists at all
+On 8 October 2026 an AI-generated page was removed from this folder, because the repository claimed it as the team's prototype when the team had not built or reviewed it ([decision log entry 19](../evidence-log/decision-log.md)).
 
-Two things were removed from this folder on 8 October 2026, and the record of why is more useful than a silent deletion.
+What is here now is different in the three ways that mattered then:
 
-A working HTML page had been generated with AI and committed here, described as our rough prototype v0.2, along with a scoring sheet and an earlier PDF and PNG. The team has not built a prototype. Presenting a generated page as our own artefact is exactly the thing this repository is supposed to make impossible, so it came out, together with every claim elsewhere in the repository that a built prototype existed.
+1. **It is the team's.** It started as Rodrigo's IE Trabajo app, which a team member commissioned and ran. It was imported unchanged and every change after that is a separate commit (decision log entry 24).
+2. **It is built to our spec, not around it.** Each part maps to a requirement, R1 to R10, and to a test that decides it ([specs/2026-11-30-matchwise-build/briefs.md](../specs/2026-11-30-matchwise-build/briefs.md)).
+3. **AI use is logged, and nothing is claimed that was not checked.** The AI usage log has every step. What has not been tested, including the build itself and every user test, is listed as not run in [test-cases.md](../specs/2026-11-30-matchwise-build/test-cases.md).
 
-The full entry is number 19 in [../evidence-log/decision-log.md](../evidence-log/decision-log.md).
+## What is still owed
 
-## What this means for the critical test
-
-The graded feedback scored Rough Test 0 out of 0.8 with "add the actual rough prototype and a backup". That is still owed, and it is not answered by anything in this folder.
-
-The rough prototype for [test run 03](../evidence-log/test-runs/run-03-student-trust-test.md) will be a sketch of five cards, one per verified opening found in [test run 01](../evidence-log/test-runs/run-01-shortlist-feasibility.md), made by the team and shown to students on paper or on a slide. It does not need to be built software, and the course is explicit that no major build is needed to start testing.
-
-Until that sketch exists, the student trust test is designed and not runnable, and the repository says so rather than implying otherwise.
+The graded feedback scored Rough Test 0 of 0.8 because no prototype existed. The prototype now exists. It has not yet been put in front of a student. That is [user testing round 1](../evidence-log/user-testing/round-1.md).
