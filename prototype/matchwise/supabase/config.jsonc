@@ -1,6 +1,6 @@
 {
   "$schema": "https://supabase.com/schemas/config/v1.json",
-  "project_id": "ie-trabajo",
+  "project_id": "matchwise",
 
   "api": {
     "enabled": true,
