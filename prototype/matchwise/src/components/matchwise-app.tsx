@@ -4,11 +4,11 @@ import { useRef, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { FIELDS, type FieldId } from "@/lib/fields";
 import { QUESTIONS, YEAR_LABELS, YEARS, type Year } from "@/lib/intake";
-import { LOCATIONS, type LocationId } from "@/lib/locations";
 import type { Card } from "@/lib/match";
 
 type Result = {
@@ -51,7 +51,8 @@ function WorkAuthLine({ card }: { card: Card }) {
 
 export function MatchWiseApp() {
   const [field, setField] = useState<FieldId | null>(null);
-  const [locations, setLocations] = useState<LocationId[]>([]);
+  const [location, setLocation] = useState("");
+  const [remote, setRemote] = useState<boolean | null>(null);
   const [year, setYear] = useState<Year | null>(null);
   const [needs, setNeeds] = useState<boolean | null>(null);
   const [pending, setPending] = useState(false);
@@ -66,12 +67,14 @@ export function MatchWiseApp() {
     if (firstAnswerAt.current === null) firstAnswerAt.current = performance.now();
   }
 
-  const ready = field !== null && locations.length > 0 && year !== null && needs !== null;
+  const place = location.trim();
+  const ready =
+    field !== null && remote !== null && (place.length >= 2 || (remote && place.length === 0)) && year !== null && needs !== null;
 
   async function search(event: React.FormEvent) {
     event.preventDefault();
     if (!ready) {
-      setError("Answer all four questions first.");
+      setError(remote === true || place.length >= 2 ? "Answer every question first." : "Type a place, or answer yes to remote and leave the place empty.");
       return;
     }
     setError(null);
@@ -83,7 +86,7 @@ export function MatchWiseApp() {
       const response = await fetch("/api/shortlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intake: { field, locations, year, needsSponsorship: needs }, secondsBeforeSearch }),
+        body: JSON.stringify({ intake: { field, location: place, remote, year, needsSponsorship: needs }, secondsBeforeSearch }),
       });
       const data = (await response.json()) as Result & { message?: string };
       if (!response.ok) {
@@ -153,38 +156,50 @@ export function MatchWiseApp() {
           </div>
           <p className="text-xs text-muted-foreground">{QUESTIONS[0].hint}</p>
         </fieldset>
-        <fieldset className="flex flex-col gap-2 sm:col-span-2">
-          <legend className="mb-2 text-sm font-medium">{QUESTIONS[1].prompt}</legend>
-          <div className="flex flex-wrap gap-2">
-            {LOCATIONS.map((option) => {
-              const checked = locations.includes(option.id);
-              return (
-                <label
-                  key={option.id}
-                  className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-sm ${
-                    checked ? "border-[#000066] bg-[#000066] text-white" : "border-border"
-                  }`}
-                >
-                  <input
-                    type="checkbox"
-                    className="size-4 accent-white"
-                    checked={checked}
-                    onChange={() => {
-                      noteAnswer();
-                      setLocations((current) =>
-                        current.includes(option.id) ? current.filter((id) => id !== option.id) : [...current, option.id],
-                      );
-                    }}
-                  />
-                  {option.label}
-                </label>
-              );
-            })}
-          </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="location">{QUESTIONS[1].prompt}</Label>
+          <Input
+            id="location"
+            value={location}
+            maxLength={120}
+            placeholder="e.g. New York, Denver"
+            onChange={(e) => {
+              noteAnswer();
+              setLocation(e.target.value);
+            }}
+          />
           <p className="text-xs text-muted-foreground">{QUESTIONS[1].hint}</p>
-        </fieldset>
+        </div>
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-sm font-medium">{QUESTIONS[2].prompt}</legend>
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant={remote === true ? "default" : "outline"}
+              aria-pressed={remote === true}
+              onClick={() => {
+                noteAnswer();
+                setRemote(true);
+              }}
+            >
+              Yes
+            </Button>
+            <Button
+              type="button"
+              variant={remote === false ? "default" : "outline"}
+              aria-pressed={remote === false}
+              onClick={() => {
+                noteAnswer();
+                setRemote(false);
+              }}
+            >
+              No
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">{QUESTIONS[2].hint}</p>
+        </fieldset>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-sm font-medium">{QUESTIONS[3].prompt}</legend>
           <div className="flex flex-wrap gap-2">
             {YEARS.map((option) => (
               <Button
@@ -203,7 +218,7 @@ export function MatchWiseApp() {
           </div>
         </fieldset>
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-medium">{QUESTIONS[3].prompt}</legend>
+          <legend className="mb-2 text-sm font-medium">{QUESTIONS[4].prompt}</legend>
           <div className="flex gap-2">
             <Button type="button" variant={needs === true ? "default" : "outline"} aria-pressed={needs === true} onClick={() => { noteAnswer(); setNeeds(true); }}>
               Yes
@@ -212,7 +227,7 @@ export function MatchWiseApp() {
               No
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground">{QUESTIONS[3].hint}</p>
+          <p className="text-xs text-muted-foreground">{QUESTIONS[4].hint}</p>
         </fieldset>
         <div className="flex flex-col gap-2 sm:col-span-2">
           {error ? <p className="text-sm text-destructive">{error}</p> : null}

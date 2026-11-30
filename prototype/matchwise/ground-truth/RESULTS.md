@@ -1,6 +1,6 @@
 # Ground-truth results
 
-Run 2026-11-30 21:05 UTC. Written by `pnpm ground-truth`. Do not edit by hand.
+Run 2026-11-30 21:46 UTC. Written by `pnpm ground-truth`. Do not edit by hand.
 
 | Check | Cases | Correct | Labels confirmed by a person |
 |---|---|---|---|

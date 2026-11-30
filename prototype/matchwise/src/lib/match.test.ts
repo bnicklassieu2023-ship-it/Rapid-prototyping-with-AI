@@ -6,7 +6,7 @@ import { parseIntake } from "./intake";
 import { evaluate, isEarlyCareer, MAX_LIVE_CHECKS, rankCandidates, SHORTLIST_SIZE } from "./match";
 import type { Posting } from "./posting";
 
-const junior: Intake = { field: "marketing", locations: ["new_york", "remote"], year: "junior", needsSponsorship: false };
+const junior: Intake = { field: "marketing", location: "New York", remote: true, year: "junior", needsSponsorship: false };
 
 function posting(over: Partial<Posting>): Posting {
   return {
@@ -21,28 +21,31 @@ function posting(over: Partial<Posting>): Posting {
   };
 }
 
-test("R1: intake takes exactly the four answers, each picked from a list, and rejects anything else", () => {
-  assert.deepEqual(parseIntake({ field: "finance", locations: ["boston", "remote", "boston"], year: "junior", needsSponsorship: true }), {
+test("intake: five answers, field from the list, location free text, remote yes or no", () => {
+  assert.deepEqual(parseIntake({ field: "finance", location: "  Denver,  Boston ", remote: false, year: "junior", needsSponsorship: true }), {
     field: "finance",
-    locations: ["boston", "remote"],
+    location: "Denver, Boston",
+    remote: false,
     year: "junior",
     needsSponsorship: true,
   });
-  assert.equal(parseIntake({ field: "marketing", locations: ["boston"], year: "recent_graduate", needsSponsorship: false })?.year, "recent_graduate");
-  assert.equal(parseIntake({ field: "marketing", locations: ["boston"], year: "5th", needsSponsorship: true }), null);
-  assert.equal(parseIntake({ field: "marketing", locations: ["boston"], year: "junior", needsSponsorship: "yes" }), null);
+  const ok = { field: "marketing", location: "Madrid", remote: false, year: "junior", needsSponsorship: false };
+  assert.equal(parseIntake(ok)?.location, "Madrid", "any place may be typed");
+  assert.equal(parseIntake({ ...ok, year: "recent_graduate" })?.year, "recent_graduate");
+  assert.equal(parseIntake({ ...ok, field: "intern" }), null, "the field is still a list");
+  assert.equal(parseIntake({ ...ok, field: "Marketing" }), null, "the label is not an id");
+  assert.equal(parseIntake({ ...ok, remote: "yes" }), null);
+  assert.equal(parseIntake({ ...ok, remote: undefined }), null);
+  assert.equal(parseIntake({ ...ok, location: "x".repeat(121) }), null);
+  assert.equal(parseIntake({ ...ok, year: "5th" }), null);
+  assert.equal(parseIntake({ ...ok, needsSponsorship: "yes" }), null);
 });
 
-test("free text is gone: an unknown field or location id is rejected", () => {
-  const ok = { field: "marketing", locations: ["new_york"], year: "junior", needsSponsorship: false };
-  assert.notEqual(parseIntake(ok), null);
-  assert.equal(parseIntake({ ...ok, field: "intern" }), null);
-  assert.equal(parseIntake({ ...ok, field: "Marketing" }), null, "the label is not an id");
-  assert.equal(parseIntake({ ...ok, locations: ["Madrid"] }), null);
-  assert.equal(parseIntake({ ...ok, locations: ["new_york", "madrid"] }), null);
-  assert.equal(parseIntake({ ...ok, locations: [] }), null);
-  assert.equal(parseIntake({ ...ok, locations: "new_york" }), null);
-  assert.equal(parseIntake({ field: "marketing", location: "New York", year: "junior", needsSponsorship: false }), null, "the old free-text shape");
+test("an empty location is allowed only for a remote-only search", () => {
+  const base = { field: "marketing", year: "junior", needsSponsorship: false };
+  assert.deepEqual(parseIntake({ ...base, location: "", remote: true })?.location, "");
+  assert.equal(parseIntake({ ...base, location: "", remote: false }), null);
+  assert.equal(parseIntake({ ...base, location: "x", remote: true }), null);
 });
 
 test("only internships and entry-level roles", () => {
@@ -65,6 +68,7 @@ test("each exclusion has its own reason", () => {
     [{ title: "Marketing Manager" }, {}, "not_early_career"],
     [{ title: "Finance Intern" }, {}, "field"],
     [{ location: "Austin, TX" }, {}, "location"],
+    [{ location: "Remote - US" }, { remote: false }, "location"],
     [{ text: "Apply by October 1, 2026. Must be authorized to work in the US." }, {}, "deadline_passed"],
     [{ text: "Open to sophomores only. Must be authorized to work in the US." }, {}, "year"],
     [{ text: "We will not sponsor visas." }, { needsSponsorship: true }, "sponsorship"],

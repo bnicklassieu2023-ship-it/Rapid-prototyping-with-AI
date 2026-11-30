@@ -1,9 +1,9 @@
-// R1: exactly four questions. R2/R3: no account, no email, no upload.
-// Nothing here identifies the student. Every answer is picked from a list:
-// there is no free text, so nothing typed can reach matching or storage.
+// Five questions (R1 had four; decision log entry 35 added "open to remote").
+// R2/R3: no account, no email, no upload. Nothing here identifies the job
+// seeker. The field is picked from a list; the location is free text so no
+// place is ruled out; remote is its own yes/no, not a place.
 
 import { FIELD_IDS, type FieldId } from "./fields";
-import { LOCATION_IDS, LOCATIONS, type LocationId } from "./locations";
 
 export const YEARS = ["freshman", "sophomore", "junior", "senior", "recent_graduate"] as const;
 export type Year = (typeof YEARS)[number];
@@ -18,7 +18,8 @@ export const YEAR_LABELS: Record<Year, string> = {
 
 export type Intake = {
   field: FieldId;
-  locations: LocationId[];
+  location: string; // may be empty only when remote is true
+  remote: boolean;
   year: Year;
   needsSponsorship: boolean;
 };
@@ -30,9 +31,14 @@ export const QUESTIONS = [
     hint: "Pick the one closest to what you want.",
   },
   {
-    id: "locations",
+    id: "location",
     prompt: "Where do you want to work?",
-    hint: "Pick one or more.",
+    hint: "Any city, state or region. Separate several with commas. Remote is the next question.",
+  },
+  {
+    id: "remote",
+    prompt: "Are you open to remote jobs?",
+    hint: "Yes adds remote jobs to the places above. If you only want remote, answer yes and leave the place empty.",
   },
   {
     id: "year",
@@ -49,16 +55,14 @@ export const QUESTIONS = [
 export function parseIntake(input: unknown): Intake | null {
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
   const record = input as Record<string, unknown>;
-  const { field, locations, year, needsSponsorship } = record;
+  const { field, location, remote, year, needsSponsorship } = record;
   if (typeof field !== "string" || !FIELD_IDS.includes(field)) return null;
-  if (!Array.isArray(locations) || locations.length === 0 || locations.length > LOCATIONS.length) return null;
-  if (!locations.every((id) => typeof id === "string" && LOCATION_IDS.includes(id))) return null;
+  if (typeof remote !== "boolean") return null;
+  if (typeof location !== "string") return null;
+  const place = location.replace(/\s+/g, " ").trim();
+  if (place.length > 120) return null;
+  if (place.length < 2 && !(remote && place.length === 0)) return null;
   if (typeof year !== "string" || !(YEARS as readonly string[]).includes(year)) return null;
   if (typeof needsSponsorship !== "boolean") return null;
-  return {
-    field: field as FieldId,
-    locations: [...new Set(locations as LocationId[])],
-    year: year as Year,
-    needsSponsorship,
-  };
+  return { field: field as FieldId, location: place, remote, year: year as Year, needsSponsorship };
 }

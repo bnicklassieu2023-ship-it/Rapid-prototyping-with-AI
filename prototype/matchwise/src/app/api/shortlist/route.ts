@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as { intake?: unknown; secondsBeforeSearch?: unknown } | null;
   const intake = parseIntake(body?.intake);
   if (!intake) {
-    return Response.json({ message: "Answer all four questions first." }, { status: 400 });
+    return Response.json({ message: "Answer every question first." }, { status: 400 });
   }
 
   try {

@@ -21,7 +21,7 @@
   "shortlist": [
     {
       "id": "run01-profile-marketing",
-      "intake": { "field": "marketing", "locations": ["new_york", "chicago", "remote"], "year": "junior", "needsSponsorship": false },
+      "intake": { "field": "marketing", "location": "New York, Chicago", "remote": true, "year": "junior", "needsSponsorship": false },
       "today": "2026-10-07",
       "expectedShown": ["run01-1"],
       "why": "Run 01's test profile asked for 'marketing or analytics'. Since 30 November 2026 the field is one pick, so the case is split in two; together they expect the same two postings as before (run01-1, run01-4). Boeing (42 US locations) and Allegion (Carmel, IN) name no place the profile asked for. Constellation states nothing on work authorisation.",
@@ -30,7 +30,7 @@
     },
     {
       "id": "run01-profile-analytics",
-      "intake": { "field": "data_analytics", "locations": ["new_york", "chicago", "remote"], "year": "junior", "needsSponsorship": false },
+      "intake": { "field": "data_analytics", "location": "New York, Chicago", "remote": true, "year": "junior", "needsSponsorship": false },
       "today": "2026-10-07",
       "expectedShown": ["run01-4"],
       "why": "The analytics half of run 01's profile. Capital One's early programme (McLean, VA) names no place the profile asked for.",

@@ -78,7 +78,7 @@ export function evaluate(posting: Posting, intake: Intake, today: string): Evalu
   const inTitle = matchKeywords(field.keywords, posting.title);
   if (inTitle.length === 0) return { kind: "out", reason: "field" };
 
-  const place = matchPlace(intake.locations, posting.location);
+  const place = matchPlace(intake.location, intake.remote, posting.location);
   if (!place) return { kind: "out", reason: "location" };
 
   const deadline = posting.manual
@@ -116,7 +116,7 @@ export function evaluate(posting: Posting, intake: Intake, today: string): Evalu
 
   const why =
     `The title matches “${inTitle.join(", ")}” from ${field.label}, ` +
-    `and ${place.kind === "remote" ? "it is remote" : `“${posting.location}” is in ${place.label}`}.`;
+    `and ${place.kind === "remote" ? "it is remote, which you said you are open to" : `“${posting.location}” matches ${place.label}`}.`;
 
   return {
     kind: "card",
