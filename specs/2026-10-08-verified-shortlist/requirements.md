@@ -4,6 +4,8 @@ Feature spec for Step 1 of [../roadmap.md](../roadmap.md). Written 8 October 202
 
 **Nothing in this folder is built.** `prototype/` stays empty until Session 16. This document exists so that when the build starts, it starts from a specification the team argued about rather than from a prompt typed in the moment.
 
+**Update, 30 November 2026:** the build exists, in `prototype/matchwise`. R1 to R10 are each implemented and each has a test: see [../2026-11-30-matchwise-build/briefs.md](../2026-11-30-matchwise-build/briefs.md). The out-of-scope list below still holds, with one change: marks are stored with no name so the fit rate can be scored (decision log entry 27).
+
 ## Why this feature and not another one
 
 Step 1 is the thinnest thing that can test the riskiest assumption in [../../evidence-log/assumptions.md](../../evidence-log/assumptions.md) v0.4: that students will judge an AI-built shortlist as accurate. The shift monitor is more impressive, the rejection-learning loop is more interesting, and neither tests anything we need to know first. If students do not recognise our five openings as fitting them, nothing downstream matters.

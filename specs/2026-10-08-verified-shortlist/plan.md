@@ -6,6 +6,8 @@ How Step 1 gets tested and then built, in that order. Written 8 October 2026.
 
 The course is explicit that no build is needed to start testing, and the repository structure keeps `prototype/` empty until Session 16. So the plan runs the test on paper first and builds only what the paper test survives. The reason is not tidiness. It is that a built screen is expensive to change between students, and a card costs nothing, so the paper round is where we can afford to be wrong.
 
+**Update, 30 November 2026: the order below was reversed.** The build (Phase B) exists before the paper round (Phase A) was run, because the team's IE Trabajo app could be brought to spec and then used as the test instrument itself. Proposed in [decision log entry 24](../../evidence-log/decision-log.md), for the team to confirm. The decision rule is unchanged and now applies to the app.
+
 ## Phase A: the paper round, now, before any code
 
 | Step | What | Owner | Status |

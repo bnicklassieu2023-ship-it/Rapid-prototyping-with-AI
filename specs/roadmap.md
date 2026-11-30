@@ -2,6 +2,8 @@
 
 Version 0.1, 6 October 2026. Status: preliminary, to be revisited after the survey and the interviews.
 
+**30 November 2026:** Step 1 is built as MatchWise, in `prototype/matchwise`, and not yet tested with a student. Steps 2 and 3 are not started.
+
 ## Step 1: The verified shortlist
 
 A student enters field, location and year of study and receives five openings. Each one is checked as real, still open and explicit about work authorisation, and carries one line on why it fits and what does not. The student marks each as "fits me" or "does not fit me".
