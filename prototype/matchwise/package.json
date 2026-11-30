@@ -1,5 +1,5 @@
 {
-  "name": "ie-trabajo",
+  "name": "matchwise",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start -p 3847 -H 0.0.0.0",
     "lint": "eslint",
-    "test": "tsx --test src/lib/rank.test.ts"
+    "test": "tsx --test src/lib/*.test.ts",
+    "ground-truth": "tsx scripts/ground-truth.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -37,6 +38,8 @@
   },
   "packageManager": "pnpm@10.33.4",
   "pnpm": {
-    "onlyBuiltDependencies": ["esbuild"]
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
   }
 }

@@ -1,0 +1,89 @@
+{
+  "_readme": "Postings checked by hand. Copied from evidence-log/test-runs/raw/run-01-candidates.csv (rows 1 to 6). deadline is the date the posting states, or null when it states none. workAuthWording is the posting's own words, or null. eligibilityNote is the class-year rule as recorded in run 01, not always verbatim. Re-check every row and update checkedOn before showing it to a student: several deadlines have already passed.",
+  "postings": [
+    {
+      "id": "run01-1",
+      "employer": "Endeavor",
+      "title": "Digital Marketing Internship, Undergraduate, Summer 2027",
+      "url": "https://careers.endeavor.org/jobs/8369145-digital-marketing-internship-undergraduate-summer-2027",
+      "location": "New York, hybrid 3 days",
+      "checkedOn": "2026-10-07",
+      "checkedBy": "run 01 (Claude desk run, reviewed by Linda)",
+      "deadline": "2026-10-07",
+      "workAuthWording": "Must be legally eligible to work in the U.S.",
+      "eligibilityNote": null,
+      "runVerdict": "PASS",
+      "runNote": "closes today"
+    },
+    {
+      "id": "run01-2",
+      "employer": "Boeing",
+      "title": "Summer 2027 Internship Program, Sales and Marketing",
+      "url": "https://jobs.boeing.com/job/seattle/boeing-summer-2027-internship-program-paid-sales-and-marketing/185/98720777328",
+      "location": "42 US locations",
+      "checkedOn": "2026-10-07",
+      "checkedBy": "run 01 (Claude desk run, reviewed by Linda)",
+      "deadline": "2026-10-23",
+      "workAuthWording": "Employer will not sponsor applicants for employment visa status; some roles require US Person",
+      "eligibilityNote": null,
+      "runVerdict": "PASS",
+      "runNote": "AI first misread this as closed"
+    },
+    {
+      "id": "run01-3",
+      "employer": "Capital One",
+      "title": "Analyst Early Internship Program, Summer 2027",
+      "url": "https://www.capitalonecareers.com/job/mclean/analyst-early-internship-program-summer-2027/31238/99109660560",
+      "location": "McLean, VA",
+      "checkedOn": "2026-10-07",
+      "checkedBy": "run 01 (Claude desk run, reviewed by Linda)",
+      "deadline": null,
+      "workAuthWording": "will not sponsor a new applicant for employment authorization",
+      "eligibilityNote": "sophomore standing only",
+      "runVerdict": "PASS",
+      "runNote": "narrow eligibility gate not visible in search results"
+    },
+    {
+      "id": "run01-4",
+      "employer": "Capital One",
+      "title": "Business Analyst Intern, Summer 2027",
+      "url": "https://capitalone.wd12.myworkdayjobs.com/Capital_One/job/McLean-VA/Business-Analyst-Intern---Summer-2027_R244322-1",
+      "location": "Chicago, McLean, New York, Plano, Richmond",
+      "checkedOn": "2026-10-07",
+      "checkedBy": "run 01 (Claude desk run, reviewed by Linda)",
+      "deadline": null,
+      "workAuthWording": "will not sponsor a new applicant for employment authorization",
+      "eligibilityNote": null,
+      "runVerdict": "PASS",
+      "runNote": ""
+    },
+    {
+      "id": "run01-5",
+      "employer": "Allegion",
+      "title": "Digital Marketing Intern, Summer 2027",
+      "url": "https://allegion.wd5.myworkdayjobs.com/careers/job/Carmel-IN/Digital-Marketing-Intern--Summer-2027---Carmel--IN_JR37502",
+      "location": "Carmel, Indiana",
+      "checkedOn": "2026-10-07",
+      "checkedBy": "run 01 (Claude desk run, reviewed by Linda)",
+      "deadline": null,
+      "workAuthWording": "must be legally authorized to be employed in the United States; does not intend to provide sponsorship",
+      "eligibilityNote": null,
+      "runVerdict": "PASS",
+      "runNote": ""
+    },
+    {
+      "id": "run01-6",
+      "employer": "Constellation Brands",
+      "title": "Undergraduate Marketing Intern, Summer 2027",
+      "url": "https://cbrands.wd5.myworkdayjobs.com/en-US/CBI_External_Careers/job/Marketing-Intern---Summer-2027_R-41276",
+      "location": "Chicago, Illinois",
+      "checkedOn": "2026-10-07",
+      "checkedBy": "run 01 (Claude desk run, reviewed by Linda)",
+      "deadline": null,
+      "workAuthWording": null,
+      "eligibilityNote": "rising senior only",
+      "runVerdict": "FAIL",
+      "runNote": "E-Verify reads like an answer but is not one"
+    }
+  ]
+}
