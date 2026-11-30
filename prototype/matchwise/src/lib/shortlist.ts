@@ -1,11 +1,8 @@
 import "server-only";
 
 import type { Intake } from "./intake";
-import { evaluate, rankCandidates, SHORTLIST_SIZE, type Card, type OutReason } from "./match";
+import { evaluate, MAX_LIVE_CHECKS, rankCandidates, SHORTLIST_SIZE, type Card, type OutReason } from "./match";
 import { checkLive, collectPostings } from "./sources";
-
-// At most this many live checks per search, so a search stays under ~30 s.
-const MAX_LIVE_CHECKS = 15;
 
 export type ShortlistResult = {
   cards: Card[];

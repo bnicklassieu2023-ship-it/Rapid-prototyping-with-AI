@@ -1,4 +1,4 @@
-// Turns verified postings into a shortlist of at most five cards (R10),
+// Turns verified postings into a shortlist of at most ten cards (R10, revised 30 Nov 2026),
 // each with one line on why it is there and one on what is uncertain (R8).
 // Rules only. Ranking never depends on who the employer is (R9).
 
@@ -16,7 +16,9 @@ import {
   type WorkAuth,
 } from "./verify";
 
-export const SHORTLIST_SIZE = 5;
+export const SHORTLIST_SIZE = 10;
+// At most this many live checks (R4) per search, so a search stays bounded.
+export const MAX_LIVE_CHECKS = 20;
 
 export type Card = {
   source: Posting["source"];
@@ -235,7 +237,7 @@ export type Shortlist = {
   leftOut: Partial<Record<OutReason, number>>;
 };
 
-// Candidates are ranked, then checked live in that order (R4) until five pass.
+// Candidates are ranked, then checked live in that order (R4) until SHORTLIST_SIZE pass.
 export function rankCandidates(evaluations: Evaluation[]): { candidates: Card[]; leftOut: Partial<Record<OutReason, number>> } {
   const leftOut: Partial<Record<OutReason, number>> = {};
   const candidates: Card[] = [];

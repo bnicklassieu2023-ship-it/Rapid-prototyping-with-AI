@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { Intake } from "./intake";
 import { parseIntake } from "./intake";
-import { evaluate, isEarlyCareer, matchPlace, rankCandidates, SHORTLIST_SIZE } from "./match";
+import { evaluate, isEarlyCareer, matchPlace, MAX_LIVE_CHECKS, rankCandidates, SHORTLIST_SIZE } from "./match";
 import type { Posting } from "./posting";
 
 const junior: Intake = { field: "marketing", location: "New York, remote", year: "junior", needsSponsorship: false };
@@ -78,6 +78,11 @@ test("R9: ranking ignores who the employer is beyond a stable alphabetical tie-b
   assert.equal(candidates[0]!.score, candidates[1]!.score);
 });
 
-test("R10: the shortlist size is five", () => {
-  assert.equal(SHORTLIST_SIZE, 5);
+test("R10: the shortlist size is ten (deck, 30 November 2026)", () => {
+  assert.equal(SHORTLIST_SIZE, 10);
+});
+
+test("R4: at most 20 live checks per search, never fewer than the shortlist size", () => {
+  assert.equal(MAX_LIVE_CHECKS, 20);
+  assert.ok(MAX_LIVE_CHECKS >= SHORTLIST_SIZE);
 });
