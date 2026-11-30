@@ -4,10 +4,11 @@ import { useRef, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { FIELDS, type FieldId } from "@/lib/fields";
 import { QUESTIONS, YEAR_LABELS, YEARS, type Year } from "@/lib/intake";
+import { LOCATIONS, type LocationId } from "@/lib/locations";
 import type { Card } from "@/lib/match";
 
 type Result = {
@@ -49,8 +50,8 @@ function WorkAuthLine({ card }: { card: Card }) {
 }
 
 export function MatchWiseApp() {
-  const [field, setField] = useState("");
-  const [location, setLocation] = useState("");
+  const [field, setField] = useState<FieldId | null>(null);
+  const [locations, setLocations] = useState<LocationId[]>([]);
   const [year, setYear] = useState<Year | null>(null);
   const [needs, setNeeds] = useState<boolean | null>(null);
   const [pending, setPending] = useState(false);
@@ -65,7 +66,7 @@ export function MatchWiseApp() {
     if (firstAnswerAt.current === null) firstAnswerAt.current = performance.now();
   }
 
-  const ready = field.trim().length >= 2 && location.trim().length >= 2 && year !== null && needs !== null;
+  const ready = field !== null && locations.length > 0 && year !== null && needs !== null;
 
   async function search(event: React.FormEvent) {
     event.preventDefault();
@@ -82,7 +83,7 @@ export function MatchWiseApp() {
       const response = await fetch("/api/shortlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intake: { field, location, year, needsSponsorship: needs }, secondsBeforeSearch }),
+        body: JSON.stringify({ intake: { field, locations, year, needsSponsorship: needs }, secondsBeforeSearch }),
       });
       const data = (await response.json()) as Result & { message?: string };
       if (!response.ok) {
@@ -132,32 +133,56 @@ export function MatchWiseApp() {
   return (
     <div className="flex flex-col gap-12">
       <form onSubmit={search} className="grid gap-6 rounded-xl border border-border bg-card p-6 sm:grid-cols-2">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="field">{QUESTIONS[0].prompt}</Label>
-          <Input
-            id="field"
-            value={field}
-            maxLength={120}
-            onChange={(e) => {
-              noteAnswer();
-              setField(e.target.value);
-            }}
-          />
+        <fieldset className="flex flex-col gap-2 sm:col-span-2">
+          <legend className="mb-2 text-sm font-medium">{QUESTIONS[0].prompt}</legend>
+          <div className="flex flex-wrap gap-2">
+            {FIELDS.map((option) => (
+              <Button
+                key={option.id}
+                type="button"
+                variant={field === option.id ? "default" : "outline"}
+                aria-pressed={field === option.id}
+                onClick={() => {
+                  noteAnswer();
+                  setField(option.id);
+                }}
+              >
+                {option.label}
+              </Button>
+            ))}
+          </div>
           <p className="text-xs text-muted-foreground">{QUESTIONS[0].hint}</p>
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="location">{QUESTIONS[1].prompt}</Label>
-          <Input
-            id="location"
-            value={location}
-            maxLength={120}
-            onChange={(e) => {
-              noteAnswer();
-              setLocation(e.target.value);
-            }}
-          />
+        </fieldset>
+        <fieldset className="flex flex-col gap-2 sm:col-span-2">
+          <legend className="mb-2 text-sm font-medium">{QUESTIONS[1].prompt}</legend>
+          <div className="flex flex-wrap gap-2">
+            {LOCATIONS.map((option) => {
+              const checked = locations.includes(option.id);
+              return (
+                <label
+                  key={option.id}
+                  className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-sm ${
+                    checked ? "border-[#000066] bg-[#000066] text-white" : "border-border"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-white"
+                    checked={checked}
+                    onChange={() => {
+                      noteAnswer();
+                      setLocations((current) =>
+                        current.includes(option.id) ? current.filter((id) => id !== option.id) : [...current, option.id],
+                      );
+                    }}
+                  />
+                  {option.label}
+                </label>
+              );
+            })}
+          </div>
           <p className="text-xs text-muted-foreground">{QUESTIONS[1].hint}</p>
-        </div>
+        </fieldset>
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-sm font-medium">{QUESTIONS[2].prompt}</legend>
           <div className="flex flex-wrap gap-2">

@@ -2,7 +2,9 @@
 // each with one line on why it is there and one on what is uncertain (R8).
 // Rules only. Ranking never depends on who the employer is (R9).
 
+import { fieldById, matchKeywords } from "./fields";
 import type { Intake } from "./intake";
+import { matchPlace } from "./locations";
 import type { Posting } from "./posting";
 import {
   compareDeadline,
@@ -58,12 +60,6 @@ export const OUT_LABELS: Record<OutReason, string> = {
 
 export type Evaluation = { kind: "card"; card: Card } | { kind: "out"; reason: OutReason };
 
-const STOP = new Set([
-  "and", "the", "for", "with", "role", "roles", "job", "jobs", "work", "team", "intern", "internship",
-  "internships", "summer", "program", "programme", "position", "early", "career", "entry", "level",
-  "any", "other", "something", "like", "want", "would", "maybe",
-]);
-
 const EARLY_CAREER =
   /\b(intern(?:ship)?s?|co-?op|summer (?:analyst|associate|program(?:me)?)|new grad(?:uate)?|entry[- ]level|graduate (?:program(?:me)?|scheme|analyst)|university (?:grad|graduate|program)|campus|apprentice(?:ship)?|early career|student)\b/i;
 
@@ -71,83 +67,18 @@ export function isEarlyCareer(title: string): boolean {
   return EARLY_CAREER.test(title);
 }
 
-export function words(text: string): string[] {
-  return [
-    ...new Set(
-      text
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .split(/[^a-z0-9+#]+/)
-        .filter((word) => word.length >= 3 && !STOP.has(word)),
-    ),
-  ];
-}
-
-function sameWord(a: string, b: string): boolean {
-  if (a === b) return true;
-  const stem = (w: string) => w.replace(/(ing|ers|er|ics|ic|s)$/, "");
-  if (stem(a) === stem(b)) return true;
-  return a.length >= 5 && b.length >= 5 && a.slice(0, 5) === b.slice(0, 5);
-}
-
-export function overlap(wanted: string[], text: string): string[] {
-  const have = words(text);
-  return wanted.filter((w) => have.some((h) => sameWord(w, h)));
-}
-
-const PLACE_ALIASES: Record<string, string[]> = {
-  "new york": ["new york", "nyc", ", ny", " ny"],
-  nyc: ["new york", "nyc", ", ny"],
-  "san francisco": ["san francisco", "sf", "bay area"],
-  "bay area": ["san francisco", "bay area", "oakland", "san jose", "palo alto"],
-  boston: ["boston", ", ma"],
-  chicago: ["chicago", ", il"],
-  seattle: ["seattle", ", wa"],
-  "los angeles": ["los angeles", ", ca"],
-  "washington dc": ["washington, dc", "washington dc", "d.c."],
-  texas: ["texas", ", tx"],
-  california: ["california", ", ca"],
-  illinois: ["illinois", ", il"],
-  massachusetts: ["massachusetts", ", ma"],
-};
-
-export function placeOptions(location: string): string[] {
-  return location
-    .toLowerCase()
-    .split(/,|\bor\b|\/|;/)
-    .map((part) => part.trim())
-    .filter((part) => part.length >= 2);
-}
-
-export type PlaceMatch = { kind: "place" | "remote"; option: string } | null;
-
-export function matchPlace(studentLocation: string, postingLocation: string): PlaceMatch {
-  const where = ` ${postingLocation.toLowerCase()} `;
-  for (const option of placeOptions(studentLocation)) {
-    if (/\bremote|anywhere\b/.test(option)) {
-      if (/\bremote\b/.test(where)) return { kind: "remote", option };
-      continue;
-    }
-    if (/^(us|usa|united states|anywhere in the us)$/.test(option)) {
-      if (/united states|\busa?\b|remote/.test(where)) return { kind: "place", option };
-      continue;
-    }
-    const aliases = PLACE_ALIASES[option] ?? [option];
-    if (aliases.some((alias) => where.includes(alias))) return { kind: "place", option };
-  }
-  return null;
-}
-
 export function evaluate(posting: Posting, intake: Intake, today: string): Evaluation {
   if (!isEarlyCareer(posting.title)) return { kind: "out", reason: "not_early_career" };
 
-  const wanted = words(intake.field);
-  const inTitle = overlap(wanted, posting.title);
-  const inText = inTitle.length > 0 ? [] : overlap(wanted, posting.text);
-  if (inTitle.length === 0 && inText.length === 0) return { kind: "out", reason: "field" };
+  // The field is matched on the title only, with the chosen option's keywords.
+  // Matching the description let a Tax Intern into a marketing search
+  // (docs/presentation-numbers.md, search a).
+  const field = fieldById(intake.field);
+  if (!field) return { kind: "out", reason: "field" };
+  const inTitle = matchKeywords(field.keywords, posting.title);
+  if (inTitle.length === 0) return { kind: "out", reason: "field" };
 
-  const place = matchPlace(intake.location, posting.location);
+  const place = matchPlace(intake.locations, posting.location);
   if (!place) return { kind: "out", reason: "location" };
 
   const deadline = posting.manual
@@ -180,14 +111,12 @@ export function evaluate(posting: Posting, intake: Intake, today: string): Evalu
 
   const score =
     inTitle.length * 3 +
-    inText.length +
     (place.kind === "place" ? 2 : 1) +
     (deadline.state === "stated" ? 1 : 0);
 
-  const matched = inTitle.length > 0 ? inTitle : inText;
   const why =
-    `${inTitle.length > 0 ? "The title" : "The description"} matches “${matched.join(", ")}” from your field, ` +
-    `and ${place.kind === "remote" ? "it is remote" : `“${posting.location}” matches “${place.option}”`}.`;
+    `The title matches “${inTitle.join(", ")}” from ${field.label}, ` +
+    `and ${place.kind === "remote" ? "it is remote" : `“${posting.location}” is in ${place.label}`}.`;
 
   return {
     kind: "card",
@@ -201,7 +130,7 @@ export function evaluate(posting: Posting, intake: Intake, today: string): Evalu
       workAuth,
       eligibility,
       why,
-      uncertain: uncertainLine({ deadline, workAuth, eligibility, inTitle: inTitle.length > 0, intake }),
+      uncertain: uncertainLine({ deadline, workAuth, eligibility, intake }),
       score,
     },
   };
@@ -216,7 +145,6 @@ function uncertainLine(input: {
   deadline: Deadline;
   workAuth: WorkAuth;
   eligibility: Eligibility;
-  inTitle: boolean;
   intake: Intake;
 }): string {
   const flags: string[] = [];
@@ -225,7 +153,6 @@ function uncertainLine(input: {
     flags.push("it does not say it will sponsor");
   }
   if (input.eligibility.state === "not_stated") flags.push("it names no class year");
-  if (!input.inTitle) flags.push("your field is in the description, not the title");
   if (flags.length === 0) return "Nothing flagged on the posting itself.";
   const two = flags.slice(0, 2);
   const text = two.join(", and ");

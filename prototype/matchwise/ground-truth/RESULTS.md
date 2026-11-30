@@ -1,15 +1,15 @@
 # Ground-truth results
 
-Run 2026-11-30 20:49 UTC. Written by `pnpm ground-truth`. Do not edit by hand.
+Run 2026-11-30 21:05 UTC. Written by `pnpm ground-truth`. Do not edit by hand.
 
 | Check | Cases | Correct | Labels confirmed by a person |
 |---|---|---|---|
 | work authorisation (R7) | 6 | 6 | 0 of 6 |
 | deadline (R5, R6) | 4 | 4 | 0 of 4 |
 | class year | 2 | 2 | 0 of 2 |
-| shortlist, before live check | 1 | 1 | 0 of 1 |
+| shortlist, before live check | 2 | 2 | 0 of 2 |
 
-**Total: 13 of 13 correct. 0 of 13 labels confirmed by a person.**
+**Total: 14 of 14 correct. 0 of 14 labels confirmed by a person.**
 
 Unconfirmed labels were proposed by Claude from run 01 data. A result only counts as validation once a team member has confirmed the label.
 
@@ -27,4 +27,5 @@ Unconfirmed labels were proposed by Claude from run 01 data. A result only count
 | deadline (R5, R6) | run01-3 | not_stated | not_stated | correct |
 | class year | run01-3 | not_eligible | not_eligible | correct |
 | class year | run01-6 | eligible | eligible | correct |
-| shortlist, before live check | run01-profile | run01-1, run01-4 | run01-1, run01-4 | correct |
+| shortlist, before live check | run01-profile-marketing | run01-1 | run01-1 | correct |
+| shortlist, before live check | run01-profile-analytics | run01-4 | run01-4 | correct |

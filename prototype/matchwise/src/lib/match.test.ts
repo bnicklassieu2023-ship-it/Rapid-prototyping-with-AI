@@ -3,10 +3,10 @@ import { test } from "node:test";
 
 import type { Intake } from "./intake";
 import { parseIntake } from "./intake";
-import { evaluate, isEarlyCareer, matchPlace, MAX_LIVE_CHECKS, rankCandidates, SHORTLIST_SIZE } from "./match";
+import { evaluate, isEarlyCareer, MAX_LIVE_CHECKS, rankCandidates, SHORTLIST_SIZE } from "./match";
 import type { Posting } from "./posting";
 
-const junior: Intake = { field: "marketing", location: "New York, remote", year: "junior", needsSponsorship: false };
+const junior: Intake = { field: "marketing", locations: ["new_york", "remote"], year: "junior", needsSponsorship: false };
 
 function posting(over: Partial<Posting>): Posting {
   return {
@@ -21,29 +21,34 @@ function posting(over: Partial<Posting>): Posting {
   };
 }
 
-test("R1: intake takes exactly the four answers and rejects anything else", () => {
-  assert.deepEqual(parseIntake({ field: "marketing", location: "Boston", year: "junior", needsSponsorship: true }), {
-    field: "marketing",
-    location: "Boston",
+test("R1: intake takes exactly the four answers, each picked from a list, and rejects anything else", () => {
+  assert.deepEqual(parseIntake({ field: "finance", locations: ["boston", "remote", "boston"], year: "junior", needsSponsorship: true }), {
+    field: "finance",
+    locations: ["boston", "remote"],
     year: "junior",
     needsSponsorship: true,
   });
-  assert.equal(parseIntake({ field: "marketing", location: "Boston", year: "recent_graduate", needsSponsorship: false })?.year, "recent_graduate");
-  assert.equal(parseIntake({ field: "marketing", location: "Boston", year: "5th", needsSponsorship: true }), null);
-  assert.equal(parseIntake({ field: "m", location: "Boston", year: "junior", needsSponsorship: false }), null);
-  assert.equal(parseIntake({ field: "marketing", location: "Boston", year: "junior", needsSponsorship: "yes" }), null);
+  assert.equal(parseIntake({ field: "marketing", locations: ["boston"], year: "recent_graduate", needsSponsorship: false })?.year, "recent_graduate");
+  assert.equal(parseIntake({ field: "marketing", locations: ["boston"], year: "5th", needsSponsorship: true }), null);
+  assert.equal(parseIntake({ field: "marketing", locations: ["boston"], year: "junior", needsSponsorship: "yes" }), null);
+});
+
+test("free text is gone: an unknown field or location id is rejected", () => {
+  const ok = { field: "marketing", locations: ["new_york"], year: "junior", needsSponsorship: false };
+  assert.notEqual(parseIntake(ok), null);
+  assert.equal(parseIntake({ ...ok, field: "intern" }), null);
+  assert.equal(parseIntake({ ...ok, field: "Marketing" }), null, "the label is not an id");
+  assert.equal(parseIntake({ ...ok, locations: ["Madrid"] }), null);
+  assert.equal(parseIntake({ ...ok, locations: ["new_york", "madrid"] }), null);
+  assert.equal(parseIntake({ ...ok, locations: [] }), null);
+  assert.equal(parseIntake({ ...ok, locations: "new_york" }), null);
+  assert.equal(parseIntake({ field: "marketing", location: "New York", year: "junior", needsSponsorship: false }), null, "the old free-text shape");
 });
 
 test("only internships and entry-level roles", () => {
   assert.equal(isEarlyCareer("Software Engineering Intern"), true);
   assert.equal(isEarlyCareer("2027 Summer Analyst Program"), true);
   assert.equal(isEarlyCareer("Senior Staff Engineer"), false);
-});
-
-test("places: aliases and remote", () => {
-  assert.deepEqual(matchPlace("New York", "New York, NY"), { kind: "place", option: "new york" });
-  assert.deepEqual(matchPlace("Chicago or remote", "Remote - US"), { kind: "remote", option: "remote" });
-  assert.equal(matchPlace("Boston", "Austin, TX"), null);
 });
 
 test("a fitting posting becomes a card with a why line and an uncertain line (R8)", () => {
@@ -79,6 +84,14 @@ test("recent graduate: left out of a class-year posting, shown where graduates o
   assert.equal(named.kind, "card");
   const none = evaluate(posting({}), grad, "2026-11-01");
   assert.equal(none.kind, "card");
+});
+
+test("the field is matched on the title with the option's keywords, never on the description", () => {
+  const tax = evaluate(posting({ title: "2027 - Tax Intern, New York City", text: "Work with marketing. Must be authorized to work in the US." }), junior, "2026-11-01");
+  assert.equal(tax.kind === "out" && tax.reason, "field");
+  const brand = evaluate(posting({ title: "2027 Brand Intern" }), junior, "2026-11-01");
+  assert.equal(brand.kind, "card");
+  if (brand.kind === "card") assert.match(brand.card.why, /“brand” from Marketing/);
 });
 
 test("R9: ranking ignores who the employer is beyond a stable alphabetical tie-break", () => {

@@ -20,11 +20,20 @@
   ],
   "shortlist": [
     {
-      "id": "run01-profile",
-      "intake": { "field": "marketing or analytics", "location": "New York, Chicago or remote", "year": "junior", "needsSponsorship": false },
+      "id": "run01-profile-marketing",
+      "intake": { "field": "marketing", "locations": ["new_york", "chicago", "remote"], "year": "junior", "needsSponsorship": false },
       "today": "2026-10-07",
-      "expectedShown": ["run01-1", "run01-4"],
-      "why": "Run 01's test profile on the day it was run. Boeing (42 US locations), Capital One early program (McLean, VA) and Allegion (Carmel, IN) do not name a place the profile asked for. Constellation states nothing on work authorisation.",
+      "expectedShown": ["run01-1"],
+      "why": "Run 01's test profile asked for 'marketing or analytics'. Since 30 November 2026 the field is one pick, so the case is split in two; together they expect the same two postings as before (run01-1, run01-4). Boeing (42 US locations) and Allegion (Carmel, IN) name no place the profile asked for. Constellation states nothing on work authorisation.",
+      "proposedBy": "Claude",
+      "confirmedBy": null
+    },
+    {
+      "id": "run01-profile-analytics",
+      "intake": { "field": "data_analytics", "locations": ["new_york", "chicago", "remote"], "year": "junior", "needsSponsorship": false },
+      "today": "2026-10-07",
+      "expectedShown": ["run01-4"],
+      "why": "The analytics half of run 01's profile. Capital One's early programme (McLean, VA) names no place the profile asked for.",
       "proposedBy": "Claude",
       "confirmedBy": null
     }
