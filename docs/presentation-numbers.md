@@ -10,7 +10,7 @@ Every number the deck may use, with its value and the file or command it came fr
 | Closed or fake postings shown as good | **0 of 5**, before and after | same |
 | The one disagreement | Constellation Brands: an E-Verify sentence read as "will not sponsor". Rule fixed | same |
 | Deck pass mark (at least 9 of 10, zero closed or fake shown as good) | Met by the before figure: 11 of 12 and 0. The set has 12 postings, not 10 | same |
-| Rule-level ground-truth cases | 13 of 13, **0 of 13 labels confirmed by a person** | `pnpm ground-truth`; [RESULTS.md](../prototype/matchwise/ground-truth/RESULTS.md) |
+| Rule-level ground-truth cases | 14 of 14, **0 of 14 labels confirmed by a person** (run 01's two-field profile split into one case per field) | `pnpm ground-truth`; [RESULTS.md](../prototype/matchwise/ground-truth/RESULTS.md) |
 
 **Say 11 of 12, not 12 of 12.** The fix was written after seeing the miss, on the same postings. One label is flagged for Linda (Capital One, sophomore-only, marked PASS for a junior) and has not been changed.
 
@@ -18,7 +18,7 @@ Every number the deck may use, with its value and the file or command it came fr
 
 | Number | Value | Source |
 |---|---|---|
-| Automated tests | **23 run, 23 pass, 0 fail** | `pnpm test` |
+| Automated tests | **32 run, 32 pass, 0 fail** (after the pick lists; 23 of 23 before) | `pnpm test` |
 | Production build | Passes | `pnpm build` |
 
 ## Job sources
@@ -57,6 +57,14 @@ Per-board counts, 20:44 UTC run:
 
 Run against `pnpm dev` through `POST /api/shortlist`, the same call the page makes. Not clicked through in a browser.
 
+### Since the pick lists (current app)
+
+**(a) Marketing, New York, junior, no sponsorship.** HTTP 200 in 2.3 s. 6,387 postings considered. **0 cards: the empty state.** Left out: 6,043 not entry-level, 337 no marketing keyword in the title, 6 outside New York, 1 deadline passed. None of the 15 boards has an early-career marketing posting in New York that passes the checks. **For the demo, either show this honestly as the empty state or use a field the boards cover.**
+
+**Software Engineering, San Francisco Bay Area + New York, junior, no sponsorship** (extra search, not in the brief). HTTP 200 in 5.4 s. **6 cards:** Sigma Computing, Software Engineer (New Grad Program); Affirm, Analyst, Early Career (Full Stack); MongoDB, 2027 Software Engineering Intern, AMER; Samsara, Software Engineering Internship, San Francisco; Sigma Computing, Software Engineering Intern (Summer 2027), New York and, separately, San Francisco. Left out included 52 with no work-authorisation statement, 4 naming a different class year, 1 dead link.
+
+### Before the pick lists (free-text field), kept as the record
+
 **(a) Marketing, New York, junior, no sponsorship.** HTTP 200 in 10.4 s (curl). 6,386 postings considered. **4 cards:**
 
 | # | Employer | Title | Deadline | Work authorisation, quoted |
@@ -68,7 +76,7 @@ Run against `pnpm dev` through `POST /api/shortlist`, the same call the page mak
 
 Left out: 6,042 not an internship or entry-level role, 201 outside the field, 100 outside the places named, 38 say nothing about work authorisation, 1 deadline passed. 0 dead links among those checked.
 
-**Read this before using it:** none of the 4 is a marketing role. Each matched "marketing" only in its description, and the card's uncertain line, which shows two flags at most, did not say so. A tester asking for marketing would likely reject all 4. This is the first thing to fix before any tester sees the app.
+None of the 4 was a marketing role: each matched "marketing" only in its description. **Fixed** by matching the field's keywords on the title only (decision log entry 34).
 
 **(b) Marine biology, Anchorage, freshman, needs sponsorship.** HTTP 200 in 2.8 s. 6,386 considered, **0 cards**: the empty state, "No posting passed every check". Left out: 6,042 not entry-level, 344 outside the field.
 

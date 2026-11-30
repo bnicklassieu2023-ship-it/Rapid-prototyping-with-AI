@@ -49,3 +49,15 @@ Run by Claude Code (Claude Opus 5.5) on José's laptop, Windows 11, Node 24.22.1
 | Report fields | GET /api/report with the token (local SQLite) | testersWithSavedJob, totalTesters, medianSecondsToShortlist present. **Values are from the smoke test above, not from testers** |
 
 **Still not run:** a session clicked through in a browser (the Save button was not clicked by a person), the deployed app, round 1, round 2, the 15-person pilot.
+
+## Run 30 November 2026, late: pick lists for field and location
+
+| Case | Command | Result |
+|---|---|---|
+| Unit tests | `pnpm test` | **32 run, 32 pass, 0 fail.** New: fields.test.ts (4), locations.test.ts (4), free text rejected, title-only field match |
+| Rule-level ground truth | `pnpm ground-truth` | 14 of 14 (run01-profile split into a marketing case and an analytics case, same two expected postings) |
+| Old free-text body refused | POST /api/shortlist with `field: "intern"`, `location: "Madrid"` | HTTP 400 |
+| Search (a) again | marketing, new_york, junior, no sponsorship | HTTP 200, **0 cards** (was 4 non-marketing cards) |
+| Software, Bay Area + New York, junior | POST /api/shortlist | HTTP 200, 6 software cards |
+
+**Not run:** the pick lists clicked in a browser.

@@ -315,3 +315,11 @@ It exists because a venture log that only records what we built reads as a list 
 
 - **Result:** `boards.ts` now lists 15 US employers whose public board API answered on 30 November with early-career postings. Most of those postings state nothing about work authorisation, so entry 26 leaves them out: see the counts in [docs/presentation-numbers.md](../docs/presentation-numbers.md). Scoring the rules against run 01's 12 verdicts found one miss (Constellation Brands, an E-Verify sentence read as "will not sponsor"). The rule was fixed: [run 05](test-runs/run-05-ground-truth.md), second run.
 - **Right or wrong:** entry 26's cost is now visible: most tech-company postings are left out. The team should decide whether to keep it.
+
+## 34. Field and location are picked from lists; the field is matched on the title only
+**30 November 2026.** Asked by José; Claude Code built it. Team to confirm.
+
+- **Why:** free text let anything through ("intern", "Madrid"), and search (a) showed the description-matching problem: a marketing search returned a Tax Intern and a Software Engineering Intern because "marketing" appeared somewhere in their descriptions.
+- **Result:** the field is one of 10 options and the location one or more of 10, each mapped to keywords or aliases in `src/lib/fields.ts` and `src/lib/locations.ts`. The API refuses any other value. The field's keywords are matched as whole words **on the title only**. Still four questions (R1). Los Angeles no longer matches every ", CA" location (it caught San Mateo and "Toronto, ON, CA"); Austin is new and matches "austin" only.
+- **Right or wrong:** the same marketing search now returns 0 cards instead of 4 wrong ones. More honest, and it shows how thin our boards are for marketing. Title-only matching will miss a role whose title hides the field. Bay Area aliases still miss San Mateo (Roblox, Verkada).
+- **Cut or added:** cut free text and description matching. Added the two lists and 9 tests.
