@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   description: "A short list of verified internships and entry-level jobs for US undergraduates, with no paid placement.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${montserrat.variable} ${ptSerif.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
