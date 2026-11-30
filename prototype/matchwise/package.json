@@ -8,7 +8,8 @@
     "start": "next start -p 3847 -H 0.0.0.0",
     "lint": "eslint",
     "test": "tsx --test src/lib/*.test.ts",
-    "ground-truth": "tsx scripts/ground-truth.ts"
+    "ground-truth": "tsx scripts/ground-truth.ts",
+    "boards": "tsx --conditions=react-server scripts/board-counts.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

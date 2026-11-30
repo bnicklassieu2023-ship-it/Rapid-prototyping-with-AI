@@ -7,11 +7,10 @@
 //   lever:      jobs.lever.co/<token>
 //   ashby:      jobs.ashbyhq.com/<token>
 //
-// TEAM TO DO before a test session: replace this seed list with US employers
-// that hire undergraduate interns in the fields testers will ask for, and open
-// each board URL once to confirm the token. The seed entries below are boards
-// that public developer docs use as examples. They were NOT opened from this
-// build environment (no network), and they mostly post experienced roles.
+// Chosen 30 November 2026: US employers whose board answered its public API
+// that day with internship, co-op, new-grad or early-career postings, across
+// software, data, finance and business. Run `pnpm boards` to re-count.
+// Marketing internships were scarce on every board checked.
 //
 // Employers on Workday (Boeing, Capital One, Allegion in run 01) have no public
 // board API. Add those by hand to data/manual-postings.json instead.
@@ -19,8 +18,19 @@
 export type Board = { employer: string; ats: "greenhouse" | "lever" | "ashby"; token: string };
 
 export const BOARDS: Board[] = [
-  { employer: "Stripe", ats: "greenhouse", token: "stripe" },
-  { employer: "GitLab", ats: "greenhouse", token: "gitlab" },
+  { employer: "Affirm", ats: "greenhouse", token: "affirm" },
+  { employer: "Anduril Industries", ats: "greenhouse", token: "andurilindustries" },
   { employer: "Coinbase", ats: "greenhouse", token: "coinbase" },
-  { employer: "Notion", ats: "ashby", token: "notion" },
+  { employer: "Figma", ats: "greenhouse", token: "figma" },
+  { employer: "IMC Trading", ats: "greenhouse", token: "imc" },
+  { employer: "MongoDB", ats: "greenhouse", token: "mongodb" },
+  { employer: "Palantir", ats: "lever", token: "palantir" },
+  { employer: "Pinterest", ats: "greenhouse", token: "pinterest" },
+  { employer: "Point72", ats: "greenhouse", token: "point72" },
+  { employer: "Ramp", ats: "ashby", token: "ramp" },
+  { employer: "Roblox", ats: "greenhouse", token: "roblox" },
+  { employer: "Samsara", ats: "greenhouse", token: "samsara" },
+  { employer: "Sigma Computing", ats: "greenhouse", token: "sigmacomputing" },
+  { employer: "Stripe", ats: "greenhouse", token: "stripe" },
+  { employer: "Verkada", ats: "greenhouse", token: "verkada" },
 ];
