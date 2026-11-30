@@ -5,7 +5,9 @@
 export type RunMarks = {
   runId: string;
   shown: number;
-  marks: { url: string; fits: boolean; reason: string | null }[];
+  marks: { url: string; fits: boolean; reason: string | null; saved?: boolean }[];
+  // Seconds from the tester's first answer to the shortlist (null if not recorded).
+  secondsToShortlist?: number | null;
 };
 
 export type FitReport = {
@@ -51,4 +53,40 @@ export function fitReport(runs: RunMarks[]): FitReport {
   }
   const med = median(complete.map((c) => c.fitRate));
   return { complete, incomplete, median: med, decision: decide(med, complete.length), rejectionReasons };
+}
+
+// The deck's main metric (decision log, 30 November 2026): testers who save at
+// least one job they would apply to. Pilot target: 11 of 15.
+// Safety check: the shortlist arrives in under 3 minutes.
+// There are no accounts, so one run (one search session) counts as one tester.
+
+export const PILOT_TARGET = { saved: 11, of: 15 } as const;
+export const SHORTLIST_SECONDS_LIMIT = 180;
+
+export type SaveReport = {
+  testersWithSavedJob: number;
+  totalTesters: number;
+  pilotTarget: typeof PILOT_TARGET;
+  medianSecondsToShortlist: number | null;
+  timedRuns: number;
+  runsUnderThreeMinutes: number;
+};
+
+export function saveReport(runs: RunMarks[]): SaveReport {
+  let testersWithSavedJob = 0;
+  const seconds: number[] = [];
+  for (const run of runs) {
+    const latest = new Map<string, boolean>();
+    for (const mark of run.marks) latest.set(mark.url, Boolean(mark.saved));
+    if ([...latest.values()].some(Boolean)) testersWithSavedJob += 1;
+    if (typeof run.secondsToShortlist === "number" && Number.isFinite(run.secondsToShortlist)) seconds.push(run.secondsToShortlist);
+  }
+  return {
+    testersWithSavedJob,
+    totalTesters: runs.length,
+    pilotTarget: PILOT_TARGET,
+    medianSecondsToShortlist: median(seconds),
+    timedRuns: seconds.length,
+    runsUnderThreeMinutes: seconds.filter((s) => s < SHORTLIST_SECONDS_LIMIT).length,
+  };
 }

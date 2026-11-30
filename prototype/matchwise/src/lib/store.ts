@@ -11,7 +11,9 @@ import type { Card, OutReason } from "./match";
 
 // What is stored, and nothing more (evidence-log/privacy.md):
 // - runs: the four answers, the cards shown, and why others were left out.
-// - marks: "fits me" or "does not fit me", and the reason, per card.
+// - marks: "fits me" or "does not fit me", the reason, and whether the
+//   tester saved it as a job they would apply to, per card.
+// - runs also keep the seconds from the first answer to the shortlist.
 // No name, no email, no IP address, no cookie. A run id is random and is
 // never linked to a person. Rejection reasons are stored against the
 // opening (its URL), as privacy.md commits to.
@@ -25,9 +27,10 @@ export type RunRow = {
   left_out: Partial<Record<OutReason, number>>;
   considered: number;
   today: string;
+  seconds_to_shortlist: number | null;
 };
 
-export type MarkRow = { run_id: string; url: string; fits: boolean; reason: string | null };
+export type MarkRow = { run_id: string; url: string; fits: boolean; reason: string | null; saved: boolean };
 
 const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "::1", "[::1]", "host.docker.internal"]);
 
@@ -96,8 +99,16 @@ function sqlite(): SqliteDb {
       primary key (run_id, url)
     );
   `);
+  // Databases made before 30 November 2026 lack these columns.
+  addColumn(db, "runs", "seconds_to_shortlist", "real");
+  addColumn(db, "marks", "saved", "integer not null default 0");
   sqliteDb = db;
   return db;
+}
+
+function addColumn(db: SqliteDb, table: string, column: string, type: string) {
+  const columns = db.prepare(`pragma table_info(${table})`).all().map((c) => String(c.name));
+  if (!columns.includes(column)) db.exec(`alter table ${table} add column ${column} ${type}`);
 }
 
 export async function insertRun(row: RunRow): Promise<boolean> {
@@ -110,8 +121,19 @@ export async function insertRun(row: RunRow): Promise<boolean> {
     }
     if (kind === "sqlite") {
       sqlite()
-        .prepare("insert into runs (id, created_at, intake, cards, left_out, considered, today) values (?, ?, ?, ?, ?, ?, ?)")
-        .run(row.id, new Date().toISOString(), JSON.stringify(row.intake), JSON.stringify(row.cards), JSON.stringify(row.left_out), row.considered, row.today);
+        .prepare(
+          "insert into runs (id, created_at, intake, cards, left_out, considered, today, seconds_to_shortlist) values (?, ?, ?, ?, ?, ?, ?, ?)",
+        )
+        .run(
+          row.id,
+          new Date().toISOString(),
+          JSON.stringify(row.intake),
+          JSON.stringify(row.cards),
+          JSON.stringify(row.left_out),
+          row.considered,
+          row.today,
+          row.seconds_to_shortlist,
+        );
       return true;
     }
   } catch (error) {
@@ -149,10 +171,10 @@ export async function upsertMark(row: MarkRow): Promise<boolean> {
     if (kind === "sqlite") {
       sqlite()
         .prepare(
-          `insert into marks (run_id, url, created_at, fits, reason) values (?, ?, ?, ?, ?)
-           on conflict (run_id, url) do update set fits = excluded.fits, reason = excluded.reason, created_at = excluded.created_at`,
+          `insert into marks (run_id, url, created_at, fits, reason, saved) values (?, ?, ?, ?, ?, ?)
+           on conflict (run_id, url) do update set fits = excluded.fits, reason = excluded.reason, saved = excluded.saved, created_at = excluded.created_at`,
         )
-        .run(row.run_id, row.url, new Date().toISOString(), row.fits ? 1 : 0, row.reason);
+        .run(row.run_id, row.url, new Date().toISOString(), row.fits ? 1 : 0, row.reason, row.saved ? 1 : 0);
       return true;
     }
   } catch (error) {
@@ -167,26 +189,35 @@ export async function allRunMarks(): Promise<RunMarks[] | null> {
     if (kind === "supabase") {
       const client = supabase()!;
       const [runs, marks] = await Promise.all([
-        client.from("runs").select("id, cards").limit(1000),
-        client.from("marks").select("run_id, url, fits, reason").limit(5000),
+        client.from("runs").select("id, cards, seconds_to_shortlist").limit(1000),
+        client.from("marks").select("run_id, url, fits, reason, saved").limit(5000),
       ]);
       if (runs.error || marks.error) return null;
       return runs.data.map((r) => ({
         runId: r.id as string,
         shown: (r.cards as Card[]).length,
-        marks: marks.data.filter((m) => m.run_id === r.id).map((m) => ({ url: m.url as string, fits: Boolean(m.fits), reason: (m.reason as string | null) ?? null })),
+        secondsToShortlist: r.seconds_to_shortlist === null ? null : Number(r.seconds_to_shortlist),
+        marks: marks.data
+          .filter((m) => m.run_id === r.id)
+          .map((m) => ({ url: m.url as string, fits: Boolean(m.fits), reason: (m.reason as string | null) ?? null, saved: Boolean(m.saved) })),
       }));
     }
     if (kind === "sqlite") {
       const db = sqlite();
-      const runs = db.prepare("select id, cards from runs").all();
-      const marks = db.prepare("select run_id, url, fits, reason from marks").all();
+      const runs = db.prepare("select id, cards, seconds_to_shortlist from runs").all();
+      const marks = db.prepare("select run_id, url, fits, reason, saved from marks").all();
       return runs.map((r) => ({
         runId: String(r.id),
         shown: (JSON.parse(String(r.cards)) as Card[]).length,
+        secondsToShortlist: r.seconds_to_shortlist === null || r.seconds_to_shortlist === undefined ? null : Number(r.seconds_to_shortlist),
         marks: marks
           .filter((m) => m.run_id === r.id)
-          .map((m) => ({ url: String(m.url), fits: Number(m.fits) === 1, reason: m.reason === null ? null : String(m.reason) })),
+          .map((m) => ({
+            url: String(m.url),
+            fits: Number(m.fits) === 1,
+            reason: m.reason === null ? null : String(m.reason),
+            saved: Number(m.saved) === 1,
+          })),
       }));
     }
   } catch {}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,7 @@ type Result = {
   saved: boolean;
 };
 
-type Mark = { fits: boolean; reason: string; state: "draft" | "saving" | "saved" | "error"; message?: string };
+type Mark = { fits: boolean; reason: string; saved: boolean; state: "draft" | "saving" | "saved" | "error"; message?: string };
 
 function formatDate(iso: string) {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -57,6 +57,13 @@ export function MatchWiseApp() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [marks, setMarks] = useState<Record<string, Mark>>({});
+  // When the tester first answered a question, for the "shortlist in under
+  // 3 minutes" check. Only a duration is sent, never a timestamp.
+  const firstAnswerAt = useRef<number | null>(null);
+
+  function noteAnswer() {
+    if (firstAnswerAt.current === null) firstAnswerAt.current = performance.now();
+  }
 
   const ready = field.trim().length >= 2 && location.trim().length >= 2 && year !== null && needs !== null;
 
@@ -70,11 +77,12 @@ export function MatchWiseApp() {
     setPending(true);
     setResult(null);
     setMarks({});
+    const secondsBeforeSearch = firstAnswerAt.current === null ? null : (performance.now() - firstAnswerAt.current) / 1000;
     try {
       const response = await fetch("/api/shortlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intake: { field, location, year, needsSponsorship: needs } }),
+        body: JSON.stringify({ intake: { field, location, year, needsSponsorship: needs }, secondsBeforeSearch }),
       });
       const data = (await response.json()) as Result & { message?: string };
       if (!response.ok) {
@@ -82,6 +90,8 @@ export function MatchWiseApp() {
         return;
       }
       setResult(data);
+      // The next search is timed from the next answer.
+      firstAnswerAt.current = null;
     } catch {
       setError("The search did not reach the server. Nothing is shown.");
     } finally {
@@ -91,26 +101,26 @@ export function MatchWiseApp() {
 
   function updateMark(url: string, next: Partial<Mark>) {
     setMarks((current) => {
-      const base: Mark = current[url] ?? { fits: true, reason: "", state: "draft" };
+      const base: Mark = current[url] ?? { fits: true, reason: "", saved: false, state: "draft" };
       return { ...current, [url]: { ...base, ...next } };
     });
   }
 
-  async function saveMark(url: string, fits: boolean, reason: string) {
+  async function saveMark(url: string, fits: boolean, reason: string, saved = false) {
     if (!result?.runId) {
-      updateMark(url, { fits, reason, state: "error", message: "No database is connected, so marks are not saved." });
+      updateMark(url, { fits, reason, saved, state: "error", message: "No database is connected, so marks are not saved." });
       return;
     }
     if (!fits && reason.trim().length < 3) {
       updateMark(url, { fits, reason, state: "draft", message: "Say in a few words why it does not fit." });
       return;
     }
-    updateMark(url, { fits, reason, state: "saving", message: undefined });
+    updateMark(url, { fits, reason, saved, state: "saving", message: undefined });
     try {
       const response = await fetch("/api/marks", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ runId: result.runId, url, fits, reason }),
+        body: JSON.stringify({ runId: result.runId, url, fits, reason, saved }),
       });
       const data = (await response.json()) as { saved?: boolean; message?: string };
       updateMark(url, response.ok && data.saved ? { state: "saved" } : { state: "error", message: data.message ?? "Not saved." });
@@ -124,12 +134,28 @@ export function MatchWiseApp() {
       <form onSubmit={search} className="grid gap-6 rounded-xl border border-border bg-card p-6 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="field">{QUESTIONS[0].prompt}</Label>
-          <Input id="field" value={field} maxLength={120} onChange={(e) => setField(e.target.value)} />
+          <Input
+            id="field"
+            value={field}
+            maxLength={120}
+            onChange={(e) => {
+              noteAnswer();
+              setField(e.target.value);
+            }}
+          />
           <p className="text-xs text-muted-foreground">{QUESTIONS[0].hint}</p>
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="location">{QUESTIONS[1].prompt}</Label>
-          <Input id="location" value={location} maxLength={120} onChange={(e) => setLocation(e.target.value)} />
+          <Input
+            id="location"
+            value={location}
+            maxLength={120}
+            onChange={(e) => {
+              noteAnswer();
+              setLocation(e.target.value);
+            }}
+          />
           <p className="text-xs text-muted-foreground">{QUESTIONS[1].hint}</p>
         </div>
         <fieldset className="flex flex-col gap-2">
@@ -141,7 +167,10 @@ export function MatchWiseApp() {
                 type="button"
                 variant={year === option ? "default" : "outline"}
                 aria-pressed={year === option}
-                onClick={() => setYear(option)}
+                onClick={() => {
+                  noteAnswer();
+                  setYear(option);
+                }}
               >
                 {YEAR_LABELS[option]}
               </Button>
@@ -151,10 +180,10 @@ export function MatchWiseApp() {
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-sm font-medium">{QUESTIONS[3].prompt}</legend>
           <div className="flex gap-2">
-            <Button type="button" variant={needs === true ? "default" : "outline"} aria-pressed={needs === true} onClick={() => setNeeds(true)}>
+            <Button type="button" variant={needs === true ? "default" : "outline"} aria-pressed={needs === true} onClick={() => { noteAnswer(); setNeeds(true); }}>
               Yes
             </Button>
-            <Button type="button" variant={needs === false ? "default" : "outline"} aria-pressed={needs === false} onClick={() => setNeeds(false)}>
+            <Button type="button" variant={needs === false ? "default" : "outline"} aria-pressed={needs === false} onClick={() => { noteAnswer(); setNeeds(false); }}>
               No
             </Button>
           </div>
@@ -166,7 +195,7 @@ export function MatchWiseApp() {
             {pending ? "Checking postings…" : "Show my shortlist"}
           </Button>
           <p className="text-xs text-muted-foreground">
-            No account, no email, no CV. We keep your four answers and your marks, with no name attached.
+            No account, no email, no CV. We keep your four answers, your marks, the jobs you save and how long the search took, with no name attached.
           </p>
         </div>
       </form>
@@ -209,16 +238,24 @@ export function MatchWiseApp() {
 
                   <div className="flex flex-col gap-2 border-t border-border pt-3">
                     <div className="flex flex-wrap gap-2">
-                      <Button type="button" variant={mark?.fits === true ? "default" : "outline"} aria-pressed={mark?.fits === true} onClick={() => saveMark(card.url, true, "")}>
+                      <Button type="button" variant={mark?.fits === true ? "default" : "outline"} aria-pressed={mark?.fits === true} onClick={() => saveMark(card.url, true, "", mark?.saved ?? false)}>
                         Fits me
                       </Button>
                       <Button
                         type="button"
                         variant={mark?.fits === false ? "default" : "outline"}
                         aria-pressed={mark?.fits === false}
-                        onClick={() => updateMark(card.url, { fits: false, state: "draft", message: undefined })}
+                        onClick={() => updateMark(card.url, { fits: false, saved: false, state: "draft", message: undefined })}
                       >
                         Does not fit me
+                      </Button>
+                      <Button
+                        type="button"
+                        variant={mark?.saved === true ? "default" : "outline"}
+                        aria-pressed={mark?.saved === true}
+                        onClick={() => saveMark(card.url, true, "", !(mark?.saved ?? false))}
+                      >
+                        {mark?.saved ? "Saved — I’d apply" : "Save — I’d apply"}
                       </Button>
                     </div>
                     {mark?.fits === false && mark.state !== "saved" ? (

@@ -2,10 +2,10 @@ import { timingSafeEqual } from "node:crypto";
 
 import { connection } from "next/server";
 
-import { fitReport } from "@/lib/fit-rate";
+import { fitReport, saveReport } from "@/lib/fit-rate";
 import { allRunMarks } from "@/lib/store";
 
-// Fit-rate report for the team. Closed unless MATCHWISE_REPORT_TOKEN is set,
+// Fit-rate and save-metric report for the team. Closed unless MATCHWISE_REPORT_TOKEN is set,
 // and then only with that token in the Authorization header:
 //   curl -H "Authorization: Bearer $MATCHWISE_REPORT_TOKEN" http://127.0.0.1:3847/api/report
 
@@ -23,5 +23,5 @@ export async function GET(request: Request) {
   if (!authorised(request)) return Response.json({ message: "Not available." }, { status: 404 });
   const runs = await allRunMarks();
   if (!runs) return Response.json({ message: "No database is connected." }, { status: 503 });
-  return Response.json(fitReport(runs));
+  return Response.json({ ...fitReport(runs), ...saveReport(runs) });
 }

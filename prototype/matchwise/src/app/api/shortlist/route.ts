@@ -13,7 +13,8 @@ export async function POST(request: Request) {
   if (!allow(clientKey(request), 6)) {
     return Response.json({ message: "Too many searches in a minute. Wait a moment and try again." }, { status: 429 });
   }
-  const body = (await request.json().catch(() => null)) as { intake?: unknown } | null;
+  const started = performance.now();
+  const body = (await request.json().catch(() => null)) as { intake?: unknown; secondsBeforeSearch?: unknown } | null;
   const intake = parseIntake(body?.intake);
   if (!intake) {
     return Response.json({ message: "Answer all four questions first." }, { status: 400 });
@@ -31,6 +32,7 @@ export async function POST(request: Request) {
         left_out: result.leftOut,
         considered: result.considered,
         today: result.today,
+        seconds_to_shortlist: secondsToShortlist(body?.secondsBeforeSearch, started),
       }));
     const leftOut = (Object.entries(result.leftOut) as [OutReason, number][]).map(([reason, count]) => ({
       reason,
@@ -50,4 +52,13 @@ export async function POST(request: Request) {
     console.error("shortlist failed", error instanceof Error ? error.message : error);
     return Response.json({ message: "The search failed before it could build a list. Nothing is shown." }, { status: 502 });
   }
+}
+
+// Seconds from the tester's first answer to the shortlist: the time the client
+// measured from the first answer to pressing search, plus the time this server
+// took to build the list. Network transfer and drawing the cards are not
+// included. Null when the client sent no usable time.
+function secondsToShortlist(beforeSearch: unknown, started: number): number | null {
+  if (typeof beforeSearch !== "number" || !Number.isFinite(beforeSearch) || beforeSearch < 0 || beforeSearch > 3600) return null;
+  return Math.round((beforeSearch + (performance.now() - started) / 1000) * 10) / 10;
 }
