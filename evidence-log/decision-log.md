@@ -323,3 +323,11 @@ It exists because a venture log that only records what we built reads as a list 
 - **Result:** the field is one of 10 options and the location one or more of 10, each mapped to keywords or aliases in `src/lib/fields.ts` and `src/lib/locations.ts`. The API refuses any other value. The field's keywords are matched as whole words **on the title only**. Still four questions (R1). Los Angeles no longer matches every ", CA" location (it caught San Mateo and "Toronto, ON, CA"); Austin is new and matches "austin" only.
 - **Right or wrong:** the same marketing search now returns 0 cards instead of 4 wrong ones. More honest, and it shows how thin our boards are for marketing. Title-only matching will miss a role whose title hides the field. Bay Area aliases still miss San Mateo (Roblox, Verkada).
 - **Cut or added:** cut free text and description matching. Added the two lists and 9 tests.
+
+## 35. Location is free text again; "open to remote" is its own yes/no question
+**30 November 2026.** Asked by José; Claude Code built it. Team to confirm. Replaces the location half of entry 34.
+
+- **Why:** a list of ten places ruled out every other city, and putting Remote in the list made it read like a place.
+- **Result:** the location is typed (any city, state or region, several separated by commas). Common names map to the known aliases ("NYC", "LA", "DC", "Bay Area", "anywhere in the US"); anything else is matched as a whole word, so "Denver" works and "LA" does not match "Atlanta". A separate question asks "Are you open to remote jobs?". Yes adds remote postings; with yes, the place may be left empty for a remote-only search. "Anywhere in the US" no longer counts remote postings.
+- **This changes R1.** The intake now has **five** questions, not four ([requirements.md](../specs/2026-10-08-verified-shortlist/requirements.md) R1, [privacy.md](privacy.md)). The new answer is a yes/no and identifies no one. The field stays a list.
+- **Right or wrong:** open. Few postings on our boards are remote: 7 of 267 early-career postings name remote, 3 of them state work authorisation, so a remote-only search will usually be empty.

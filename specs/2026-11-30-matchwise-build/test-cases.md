@@ -61,3 +61,16 @@ Run by Claude Code (Claude Opus 5.5) on José's laptop, Windows 11, Node 24.22.1
 | Software, Bay Area + New York, junior | POST /api/shortlist | HTTP 200, 6 software cards |
 
 **Not run:** the pick lists clicked in a browser.
+
+## Run 30 November 2026, late: free-text location and a remote question
+
+| Case | Command | Result |
+|---|---|---|
+| Unit tests | `pnpm test` | **33 run, 33 pass, 0 fail.** locations.test.ts rewritten (5 tests): known names, any other place as a whole word, remote as its own answer |
+| Rule-level ground truth | `pnpm ground-truth` | 14 of 14 (run 01 profile: "New York, Chicago", remote yes) |
+| Checkbox-list request refused | POST /api/shortlist with `locations: [...]` | HTTP 400 |
+| Marketing, New York, remote no | POST /api/shortlist | HTTP 200, 0 cards |
+| Sales & BD, "Atlanta, Phoenix", remote yes | POST /api/shortlist | HTTP 200, 10 cards, all Samsara; the same title appears up to 3 times (separate postings) |
+| Software, remote only (place empty) | POST /api/shortlist | HTTP 200, 0 cards: 7 of 267 early-career postings name remote |
+
+**Not run:** the form clicked in a browser.

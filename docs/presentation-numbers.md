@@ -18,7 +18,7 @@ Every number the deck may use, with its value and the file or command it came fr
 
 | Number | Value | Source |
 |---|---|---|
-| Automated tests | **32 run, 32 pass, 0 fail** (after the pick lists; 23 of 23 before) | `pnpm test` |
+| Automated tests | **33 run, 33 pass, 0 fail** (current app: field list, free-text location, remote question) | `pnpm test` |
 | Production build | Passes | `pnpm build` |
 
 ## Job sources
@@ -57,7 +57,9 @@ Per-board counts, 20:44 UTC run:
 
 Run against `pnpm dev` through `POST /api/shortlist`, the same call the page makes. Not clicked through in a browser.
 
-### Since the pick lists (current app)
+### Since the pick lists (field list; the location was a list then, free text now)
+
+Re-run with the free-text location ("New York", remote no): HTTP 200, 0 cards, same result.
 
 **(a) Marketing, New York, junior, no sponsorship.** HTTP 200 in 2.3 s. 6,387 postings considered. **0 cards: the empty state.** Left out: 6,043 not entry-level, 337 no marketing keyword in the title, 6 outside New York, 1 deadline passed. None of the 15 boards has an early-career marketing posting in New York that passes the checks. **For the demo, either show this honestly as the empty state or use a field the boards cover.**
 

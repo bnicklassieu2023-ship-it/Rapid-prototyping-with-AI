@@ -91,6 +91,7 @@ Added 7 October 2026, because the graded feedback asked us to show real testing 
 | 2026-11-30 | Claude Code, Claude Opus 5.5 | Answer key | Built answer-key.csv from run 01, scored the rules (11 of 12), fixed the E-Verify misread (12 of 12) | answer-key.csv, run-05-ground-truth.md | The AI did **not** edit the Capital One label it thinks is wrong. Flagged for Linda to confirm. 11 of 12 is the figure to quote |
 | 2026-11-30 | Claude Code, Claude Opus 5.5 | Deck docs | Decision log entries 29 to 33, README table, docs/presentation-numbers.md | This branch | The team confirms entries 29 to 33. Every number in presentation-numbers.md names the command it came from |
 | 2026-11-30 | Claude Code, Claude Opus 5.5 | Pick lists | Replaced free-text field and location with 10 field options (keywords) and 10 location options (aliases); field matched on the title only | fields.ts, locations.ts, intake.ts, match.ts, matchwise-app.tsx | José asked for it. The AI chose title-only matching and changed two aliases (Los Angeles, Austin), and says so in entry 34. 32 of 32 tests pass |
+| 2026-11-30 | Claude Code, Claude Opus 5.5 | Open location, remote question | Location back to free text with known-name aliases and whole-word matching; "open to remote" as a separate yes/no | locations.ts, intake.ts, matchwise-app.tsx | José asked for it. It makes five questions, against R1; recorded in decision log entry 35. 33 of 33 tests pass |
 
 ### What the AI got wrong in this project, collected in one place
 
