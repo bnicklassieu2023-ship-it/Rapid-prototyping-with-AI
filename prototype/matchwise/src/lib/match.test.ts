@@ -28,6 +28,7 @@ test("R1: intake takes exactly the four answers and rejects anything else", () =
     year: "junior",
     needsSponsorship: true,
   });
+  assert.equal(parseIntake({ field: "marketing", location: "Boston", year: "recent_graduate", needsSponsorship: false })?.year, "recent_graduate");
   assert.equal(parseIntake({ field: "marketing", location: "Boston", year: "5th", needsSponsorship: true }), null);
   assert.equal(parseIntake({ field: "m", location: "Boston", year: "junior", needsSponsorship: false }), null);
   assert.equal(parseIntake({ field: "marketing", location: "Boston", year: "junior", needsSponsorship: "yes" }), null);
@@ -68,6 +69,16 @@ test("each exclusion has its own reason", () => {
     const result = evaluate(posting(over), { ...junior, ...intakeOver }, "2026-11-01");
     assert.equal(result.kind === "out" && result.reason, reason, JSON.stringify(over));
   }
+});
+
+test("recent graduate: left out of a class-year posting, shown where graduates or no year are named", () => {
+  const grad: Intake = { ...junior, year: "recent_graduate" };
+  const classYear = evaluate(posting({ text: "Open to juniors only. Must be authorized to work in the US." }), grad, "2026-11-01");
+  assert.equal(classYear.kind === "out" && classYear.reason, "year");
+  const named = evaluate(posting({ text: "Open to recent graduates. Must be authorized to work in the US." }), grad, "2026-11-01");
+  assert.equal(named.kind, "card");
+  const none = evaluate(posting({}), grad, "2026-11-01");
+  assert.equal(none.kind, "card");
 });
 
 test("R9: ranking ignores who the employer is beyond a stable alphabetical tie-break", () => {

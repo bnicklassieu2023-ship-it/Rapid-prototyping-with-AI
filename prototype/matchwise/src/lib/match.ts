@@ -6,6 +6,7 @@ import type { Intake } from "./intake";
 import type { Posting } from "./posting";
 import {
   compareDeadline,
+  eligibleFor,
   extractDeadline,
   extractEligibility,
   extractWorkAuth,
@@ -161,7 +162,7 @@ export function evaluate(posting: Posting, intake: Intake, today: string): Evalu
       ? namedYears(posting.manual.eligibilityNote)
       : { state: "not_stated" }
     : extractEligibility(posting.text);
-  if (eligibility.state === "named" && !eligibility.years.includes(intake.year)) {
+  if (!eligibleFor(eligibility, intake.year)) {
     return { kind: "out", reason: "year" };
   }
 

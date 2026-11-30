@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { QUESTIONS, YEARS, type Year } from "@/lib/intake";
+import { QUESTIONS, YEAR_LABELS, YEARS, type Year } from "@/lib/intake";
 import type { Card } from "@/lib/match";
 
 type Result = {
@@ -143,7 +143,7 @@ export function MatchWiseApp() {
                 aria-pressed={year === option}
                 onClick={() => setYear(option)}
               >
-                {option[0]!.toUpperCase() + option.slice(1)}
+                {YEAR_LABELS[option]}
               </Button>
             ))}
           </div>

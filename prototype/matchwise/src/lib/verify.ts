@@ -144,6 +144,9 @@ const YEAR_WORDS: { re: RegExp; year: Year }[] = [
   { re: /\b(?:sophomores?|second[- ]year)\b/i, year: "sophomore" },
   { re: /\b(?:juniors?|third[- ]year)\b/i, year: "junior" },
   { re: /\b(?:seniors?|fourth[- ]year|final[- ]year)\b/i, year: "senior" },
+  // A posting that names graduates is open to a recent graduate. "Graduation
+  // in 2027" or "undergraduates" are not this: they describe current students.
+  { re: /\b(?:recent(?:ly)? grad(?:uate)?s?|new grads?|new graduates?|(?:college |university )?graduates|graduated|alumni)\b/i, year: "recent_graduate" },
 ];
 
 export function yearsNamed(sentence: string): Year[] {
@@ -157,6 +160,20 @@ export function yearsNamed(sentence: string): Year[] {
     }
   }
   return [...found];
+}
+
+// Who may apply, given the years a posting names.
+// - Names nothing: everyone.
+// - A current student is left out only when the posting names class years
+//   and not theirs. A posting that names only graduates does not shut out
+//   current students, as before the recent-graduate option existed.
+// - A recent graduate is left out when the posting names class years and
+//   does not name graduates.
+export function eligibleFor(eligibility: Eligibility, year: Year): boolean {
+  if (eligibility.state === "not_stated") return true;
+  const classYears = eligibility.years.filter((y) => y !== "recent_graduate");
+  if (year === "recent_graduate") return eligibility.years.includes("recent_graduate") || classYears.length === 0;
+  return classYears.length === 0 || classYears.includes(year);
 }
 
 export function extractEligibility(text: string): Eligibility {

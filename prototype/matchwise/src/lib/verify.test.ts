@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import {
   classifyWorkAuth,
+  eligibleFor,
   extractDeadline,
   extractEligibility,
   extractWorkAuth,
@@ -72,4 +73,25 @@ test("class year: rising senior means a current junior", () => {
   assert.deepEqual(soph.state === "named" && soph.years, ["sophomore"]);
   // "Senior Manager" is a job title, not a class year.
   assert.deepEqual(extractEligibility("You will report to a Senior Manager. Students welcome."), { state: "not_stated" });
+});
+
+test("recent graduate: graduates named, or no year named, is allowed; a current class year is not", () => {
+  const grads = extractEligibility("Open to seniors and recent graduates.");
+  assert.deepEqual(grads.state === "named" && grads.years, ["senior", "recent_graduate"]);
+  assert.equal(eligibleFor(grads, "recent_graduate"), true);
+  assert.equal(eligibleFor(grads, "senior"), true);
+  assert.equal(eligibleFor(grads, "junior"), false);
+
+  assert.equal(eligibleFor(extractEligibility("Candidates must have junior standing."), "recent_graduate"), false);
+  assert.equal(eligibleFor(extractEligibility("Open to rising seniors graduating in 2028."), "recent_graduate"), false);
+  assert.equal(eligibleFor({ state: "not_stated" }, "recent_graduate"), true);
+
+  // "Undergraduates" and a graduation date describe current students, not graduates.
+  assert.deepEqual(extractEligibility("Open to undergraduates graduating in May 2028."), { state: "not_stated" });
+
+  // A posting that names only graduates does not newly shut out current students.
+  const newGrads = extractEligibility("This program is open to new graduates.");
+  assert.deepEqual(newGrads.state === "named" && newGrads.years, ["recent_graduate"]);
+  assert.equal(eligibleFor(newGrads, "recent_graduate"), true);
+  assert.equal(eligibleFor(newGrads, "senior"), true);
 });

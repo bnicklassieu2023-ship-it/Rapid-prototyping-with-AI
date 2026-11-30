@@ -3,7 +3,7 @@
 import type { Intake, Year } from "./intake";
 import { evaluate, rankCandidates, SHORTLIST_SIZE } from "./match";
 import type { Posting } from "./posting";
-import { compareDeadline, workAuthFromWording, yearsNamed } from "./verify";
+import { compareDeadline, eligibleFor, workAuthFromWording, yearsNamed, type Eligibility } from "./verify";
 
 type Labelled = { id: string; confirmedBy: string | null };
 export type Cases = {
@@ -34,7 +34,8 @@ export function runGroundTruth(cases: Cases, postings: Posting[]): Row[] {
   }
   for (const c of cases.eligibility) {
     const years = yearsNamed(c.note);
-    const got = years.length === 0 || years.includes(c.studentYear) ? "eligible" : "not_eligible";
+    const named: Eligibility = years.length > 0 ? { state: "named", years, quote: c.note } : { state: "not_stated" };
+    const got = eligibleFor(named, c.studentYear) ? "eligible" : "not_eligible";
     push("class year", c, c.expected, got);
   }
   for (const c of cases.shortlist) {

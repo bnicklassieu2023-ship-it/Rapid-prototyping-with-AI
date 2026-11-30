@@ -1,8 +1,16 @@
 // R1: exactly four questions. R2/R3: no account, no email, no upload.
 // Nothing here identifies the student.
 
-export const YEARS = ["freshman", "sophomore", "junior", "senior"] as const;
+export const YEARS = ["freshman", "sophomore", "junior", "senior", "recent_graduate"] as const;
 export type Year = (typeof YEARS)[number];
+
+export const YEAR_LABELS: Record<Year, string> = {
+  freshman: "Freshman",
+  sophomore: "Sophomore",
+  junior: "Junior",
+  senior: "Senior",
+  recent_graduate: "Recent graduate",
+};
 
 export type Intake = {
   field: string;
@@ -24,8 +32,8 @@ export const QUESTIONS = [
   },
   {
     id: "year",
-    prompt: "What year of study are you in?",
-    hint: "Your standing right now, not next year.",
+    prompt: "What year of study are you in, or have you graduated?",
+    hint: "Your standing right now, not next year. Pick “Recent graduate” if you have finished your degree.",
   },
   {
     id: "needsSponsorship",
