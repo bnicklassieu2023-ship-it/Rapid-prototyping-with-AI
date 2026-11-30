@@ -64,6 +64,13 @@ test("R7: E-Verify on its own is treated as not stated", () => {
   assert.deepEqual(extractWorkAuth("We participate in E-Verify. We value diversity."), { state: "not_stated" });
   assert.deepEqual(workAuthFromWording("This employer participates in E-Verify."), { state: "not_stated" });
   assert.deepEqual(workAuthFromWording(null), { state: "not_stated" });
+  // Answer key run01-6: words about sponsorship inside the E-Verify clause are not an answer.
+  assert.deepEqual(workAuthFromWording("E-Verify mention only, which is not a sponsorship statement"), { state: "not_stated" });
+  // A sponsorship answer outside the E-Verify clause still counts.
+  const both = extractWorkAuth("We participate in E-Verify; we will not sponsor visas for this role.");
+  assert.equal(both.state === "quoted" && both.stance, "will_not_sponsor");
+  const before = workAuthFromWording("Must be authorized to work in the US. We participate in E-Verify");
+  assert.equal(before.state === "quoted" && before.stance, "must_be_authorized");
 });
 
 test("class year: rising senior means a current junior", () => {

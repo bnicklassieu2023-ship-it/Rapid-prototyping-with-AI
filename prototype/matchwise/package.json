@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "tsx --test src/lib/*.test.ts",
     "ground-truth": "tsx scripts/ground-truth.ts",
-    "boards": "tsx --conditions=react-server scripts/board-counts.mts"
+    "boards": "tsx --conditions=react-server scripts/board-counts.mts",
+    "answer-key": "tsx scripts/answer-key.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

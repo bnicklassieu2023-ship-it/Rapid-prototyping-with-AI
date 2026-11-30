@@ -126,8 +126,17 @@ function rankStance(stance: Stance): number {
   return { will_not_sponsor: 5, us_person_required: 4, may_sponsor: 3, must_be_authorized: 2, mentioned: 1 }[stance];
 }
 
+// The E-Verify clause (from "E-Verify" to the end of its sentence or
+// semicolon) is never read as an answer, about sponsorship or authorisation.
+// Answer key run, 30 November 2026: "E-Verify mention only, which is not a
+// sponsorship statement" was read as "will not sponsor" because the word
+// "sponsor" was looked for in the whole sentence. The cost: "We use E-Verify
+// and will not sponsor" in one clause now reads as not stated, so the posting
+// is left out rather than shown.
 function isOnlyEverify(sentence: string): boolean {
-  return /e-?verify/i.test(sentence) && !/\bsponsor/i.test(sentence) && !MUST_BE_AUTHORIZED.test(sentence.replace(/e-?verify[^.;]*/gi, ""));
+  if (!/e-?verify/i.test(sentence)) return false;
+  const outside = sentence.replace(/e-?verify[^.;]*/gi, "");
+  return !/\bsponsor/i.test(outside) && !MUST_BE_AUTHORIZED.test(outside);
 }
 
 // ---------- Eligibility by class year ----------
