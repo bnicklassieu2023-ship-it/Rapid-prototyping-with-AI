@@ -28,3 +28,23 @@ Our Job is to show fewer, better-verified matches. The deterministic checks (doe
 3. For each layer we keep, what is the simplest thing we already know or can learn this week?
 4. Where does AI belong, and what happens when it is wrong?
 5. Which accounts, keys or paid services would we depend on, and is there a free route?
+
+## Answers from the build, 30 November 2026
+
+**Status: answered by what was built, team to confirm.** The table above is kept as written on 6 October.
+
+| Layer | Choice | Why |
+|---|---|---|
+| How the user interacts | One web page: four questions, five cards, a "fits me" button on each | R1 to R3, and it is the test instrument for run 03 |
+| Where job postings come from | Greenhouse, Lever and Ashby public board APIs, plus a hand-checked file for Workday employers | Free, published by employers to be shown elsewhere. LinkedIn forbids scraping (decision log entry 25) |
+| Where data lives | Local SQLite or a local Supabase on a laptop; a free hosted Supabase project when deployed | €0. Row level security on |
+| What processes it | Next.js 16 on Node 22: TypeScript rules, no model | "Still open" must never be a model judgement (R5) |
+| Hosting | Vercel, free tier, root directory `prototype/matchwise` | Rodrigo's IE Trabajo already ran there |
+
+### The five questions
+
+1. **What must the first prototype let a student do, end to end?** Answer four questions, see up to five openings that passed every check, and mark each one as fitting or not, with a reason.
+2. **Which layers do we need?** The page, the job sources, the rules, and a small database for marks. Not accounts, not a model, not an employer side.
+3. **Simplest thing for each layer?** A single page; public board APIs plus a hand-checked file; rules in TypeScript; SQLite on a laptop.
+4. **Where does AI belong, and what happens when it is wrong?** Nowhere in the running product yet. AI was used to build it, and the AI usage log records where. The places a model could later help, such as writing the why line, are the places where a wrong answer costs least.
+5. **Which accounts or paid services do we depend on, and is there a free route?** Vercel and Supabase, both free tiers. No paid API. No key is needed for the job sources.

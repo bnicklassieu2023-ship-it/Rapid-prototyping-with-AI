@@ -2,6 +2,22 @@
 
 **Status: a position, taken 7 October 2026, with one part of it already built and two parts still untested.**
 
+## Update, 30 November 2026: what MatchWise now actually does
+
+The app in `prototype/matchwise` makes some of the commitments below checkable for the first time, and changes one of them. Decision log entry 27 has the reasoning.
+
+| Commitment | Status now | Where to check |
+|---|---|---|
+| No account, no login, no email to get a shortlist | **Built** | `src/components/matchwise-app.tsx`; no sign-in route exists |
+| No CV or transcript upload | **Built** | The intake is four questions: `src/lib/intake.ts` |
+| Nothing the student types leaves the page | **Changed.** The four answers, the cards shown and the marks are stored under a random id, because the fit rate cannot be scored otherwise. No name, email, IP address or cookie | `src/lib/store.ts`, `supabase/migrations/` |
+| Rejection reasons stored against the opening, not a named student | **Built** | `marks` table: run id, URL, fits, reason |
+| A student can see and delete what we hold about them | **Not built.** Nothing links stored data to a person, so there is no "their data" to find | |
+| Employers never see a student | **Built** in the sense that no employer side exists | |
+| Stored data is not public | **Built.** Row level security, no public access, report behind a token | `SECURITY.md` |
+
+The risk named at the end of this page, that Step 2 would need a memory of each student, has not arrived yet: nothing remembers a student between searches.
+
 Written because the graded feedback asked directly: "How do you handle privacy and data sharing concern?" We had no answer anywhere in the repository. The honest reason is that we had treated data sharing as a feature question, how much CV data we could get, rather than as the objection it actually is.
 
 ## The problem in one line

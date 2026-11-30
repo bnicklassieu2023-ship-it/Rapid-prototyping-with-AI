@@ -4,7 +4,7 @@ Rules for any coding agent working in this repository. Written for Sessions 12 a
 
 ## What this repository is
 
-An AI assistant that shows US undergraduates only the jobs and internships they actually fit, verified and explained, with no employer-paid placement.
+**MatchWise.** An AI assistant that shows US undergraduates only the jobs and internships they actually fit, verified and explained, with no employer-paid placement.
 
 ## Three layers of truth
 
@@ -36,6 +36,19 @@ The course lists ten production principles and says three apply from the first d
 
 The remaining seven (separation of concerns, explicit contracts, fail fast, environment discipline, DRY, determinism, traceability of artifacts) tighten as the prototype matures, from the first working skeleton onwards.
 
-## Current state, 8 October 2026
+## Current state, 30 November 2026
+
+The app is built, in `prototype/matchwise`, on the `matchwise-build` branch, to the Step 1 spec. Before changing it:
+
+- Read `specs/2026-11-30-matchwise-build/briefs.md` and work one brief at a time.
+- Run `pnpm test` and `pnpm ground-truth` in `prototype/matchwise` before every commit. Never weaken a test to make it pass.
+- No model may decide whether a posting is open, eligible or fitting (R5).
+- No LinkedIn, and no source whose terms forbid automated reading.
+- Nothing that identifies a student is stored (evidence-log/privacy.md, update of 30 November).
+- Record every claim of "tested" in `specs/2026-11-30-matchwise-build/test-cases.md`, including what has not been run.
+
+Nothing has been tested with a student yet.
+
+## State on 8 October 2026, kept as the audit trail
 
 Evidence is complete through Group Project I. The constitution is at version 0.1 and carries open decisions, including five unanswered tech-stack questions. One feature has been specified, in `specs/2026-10-08-verified-shortlist/`, and nothing is built. No code is written before the Session 15 gate, and `prototype/` stays empty until the build starts in Session 16.

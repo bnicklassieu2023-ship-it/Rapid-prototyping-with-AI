@@ -2,6 +2,8 @@
 
 Version 0.1, 6 October 2026. Status: preliminary, to be revisited after the survey and the interviews.
 
+**30 November 2026:** Step 1 is built as MatchWise, in `prototype/matchwise`, and not yet tested with a student. Steps 2 and 3 are not started.
+
 ## Step 1: The verified shortlist
 
 A student enters field, location and year of study and receives five openings. Each one is checked as real, still open and explicit about work authorisation, and carries one line on why it fits and what does not. The student marks each as "fits me" or "does not fit me".
@@ -53,3 +55,7 @@ The previous wording, "at least 70% of testers say they would use it as a first 
 Twelve page checks produced five usable openings. Verification is not a feature, it is a unit cost, and it appears nowhere in either funnel in market-research.md. Before the next funnel revision, somebody has to put a number on it.
 
 **Open from the Persona rehearsal:** five results may read as a weak search rather than a careful one. The interviews ask what number feels like a real search.
+
+## Step 1 revised again, 30 November 2026
+
+The final presentation deck changes Step 1. **Up to 10** verified openings (decision log entry 29), recent graduates as well as students (entry 30), and one new metric: **at least 11 of 15 pilot testers save at least one job they would apply to** (entry 31), with three safety checks: every link works, no made-up details, shortlist in under 3 minutes. The fit rate is still recorded and is no longer the pass rule. Nothing has been tested with a job seeker yet.

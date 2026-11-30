@@ -207,3 +207,127 @@ It exists because a venture log that only records what we built reads as a list 
 - **Right or wrong:** our trust assumption holds its place without leading on its own. Round 1's "the only option all four chose" did not survive a bigger sample, and the claim that students name accuracy most was marked CHALLENGED in validation.md. Our push force was wrong for this sample, more clearly than round 1 showed. The stop condition did not fire, since 21 responses arrived by 13 October, though the 50-response target was missed.
 - **A correction inside this step:** the results were first written from a team summary that had three questions wrong, Q2, Q5 and Q7. Checked against screenshots of the form the same day, the hired count went from 6 to 12 of 21 and the strict-tolerance count from 7 to 1 of 21. Both moved the reading against our push force and against interview 01's trust condition. The corrected figures replaced the wrong ones in every file that used them.
 - **Cut or added:** cut every remaining claim that accuracy leads explanation on survey evidence, and every claim that the push force describes our respondents. Added the final results to survey.md, the raw counts in test-runs/raw/survey-final-counts.csv, and dated sections to assumptions.md, jtbd.md, ERRC.md and user-feedback.md. Added coverage as the most common written objection. Round 1 is kept as the audit trail rather than overwritten, because other files cite its n=4 figures.
+
+## 23. The product is named MatchWise
+**30 November 2026.** Team decision, recorded by José.
+
+- **Why:** the repository described the product without a name, and the presentation needs one.
+- **What we wanted to validate:** nothing. A name is not a test.
+- **Result:** MatchWise. The app, the README and every new file use it.
+- **Right or wrong:** not testable.
+- **Cut or added:** added the name. Nothing cut.
+
+## 24. Rodrigo's IE Trabajo build adopted as MatchWise's code, its vision not adopted
+**30 November 2026.** Proposed by José, **to be confirmed by the whole team in the pull request**.
+
+- **Why:** the team zip contained a working app, IE Trabajo, built for IE students in Madrid. It is the only working code the team has. The grading criteria for this stage ask for an end-to-end feature, a remote deployment and two rounds of user testing on a prototype, and we had none of them.
+- **What we wanted to validate:** whether that code could be brought in line with our own spec instead of replacing it.
+- **Result:** yes. The vision in this repository stays: US undergraduates, four questions, five verified openings. The code was imported exactly as received (first commit on the `matchwise-build` branch) and then changed to meet R1 to R10, so every change is a visible diff. What IE Trabajo had and the spec does not allow was removed, and what the spec needs and IE Trabajo lacked was added:
+
+| IE Trabajo had | Spec says | Now |
+|---|---|---|
+| IE students in Madrid, Spanish | US undergraduates (entry 7) | English, US |
+| 10 questions, including family contacts and pay | 4 questions (R1, privacy.md) | 4 questions |
+| Email sign-in, searches saved per person | No account (R2) | No account. Marks stored with no name |
+| LinkedIn job pages | Source was TBD | Greenhouse, Lever and Ashby public board APIs, plus hand-checked postings (entry 25) |
+| Six weighted factors, including IE alumni and IE's relationship with the employer | One why line, one uncertain line (R8) | Why line and uncertain line |
+| Up to 10 jobs | 5 (R10) | 5 |
+| Only shows postings it actually opened | Live link first (R4) | Kept |
+| No deadline check | Stated deadline, never "open" (R5, R6) | Added |
+| No work-authorisation quote | Quote it, E-Verify is not an answer (R7) | Added |
+| No fit marking | Fit rate is the only metric | Added, with the decision rule |
+
+- **Right or wrong:** **this reverses the order in [plan.md](../specs/2026-10-08-verified-shortlist/plan.md).** Plan.md says Phase B, the build, starts only after the paper test (run 03) reaches a 70% median fit rate, and run 03 has not been run. The reason for reversing it: the app now does what the paper cards were going to do. It shows the shortlist for the four answers, records "fits me" or "does not fit me" with a reason, and computes the fit rate, so it can be the instrument for run 03 itself. The decision rule is unchanged. If the median fit rate comes back under 70%, the rule applies to the app exactly as it would have to the cards. The team should confirm or reject this reversal in the pull request.
+- **Cut or added:** cut the IE market, LinkedIn, sign-in, the 10 questions and the IE factors. Added the R4 to R7 checks, fit marking, the fit-rate report and a ground-truth set.
+
+## 25. LinkedIn dropped as a job source
+**30 November 2026.**
+
+- **Why:** IE Trabajo read LinkedIn's public job pages. LinkedIn's User Agreement forbids scraping, and in November 2022 a US court ruled that this term is enforceable (hiQ Labs v. LinkedIn).
+- **What we wanted to validate:** whether there is a free source we are allowed to use.
+- **Result:** Greenhouse, Lever and Ashby publish each employer's own postings through public board APIs that exist so the postings can be shown on other sites. Employers on Workday, which includes Boeing, Capital One and Allegion from run 01, have no such API, so they go in a hand-checked file, `prototype/matchwise/data/manual-postings.json`, seeded from run 01.
+- **Right or wrong:** open. The seed list of boards in `boards.ts` was not opened from the build environment, which had no network, and the boards it names mostly post experienced roles. Before a test session the team has to replace it with US employers that hire undergraduate interns.
+- **Cut or added:** cut LinkedIn. Added the three APIs and the manual file. This also answers the tech-stack question "where do job postings come from", which was our biggest open dependency.
+
+## 26. A posting that says nothing about work authorisation is not shown
+**30 November 2026.** Proposed, **team to confirm**.
+
+- **Why:** R7 says the line is quoted. It does not say what happens when there is no line. The ERRC Raise row says every listing we show is explicit about work authorisation, and run 01 failed Constellation Brands for exactly that.
+- **What we wanted to validate:** which reading the team already committed to.
+- **Result:** the Raise row. A posting with no work-authorisation statement, or with only E-Verify, is left out and counted under "posting says nothing about work authorisation".
+- **Right or wrong:** costly. It will leave out many postings, especially from tech companies. The "left out, and why" list on the results screen shows how many, so the team can see the cost in the first test session.
+- **Cut or added:** added the rule and the count.
+
+## 27. Marks are stored, with no name
+**30 November 2026.**
+
+- **Why:** the fit rate cannot be computed if the marks vanish. privacy.md said nothing typed should leave the page, which would make the test impossible to score.
+- **What we wanted to validate:** whether the test can be scored while still holding nothing that identifies a student.
+- **Result:** each search stores the four answers, the cards shown and the marks, under a random id. No name, email, IP address or cookie. Rejection reasons are stored against the opening, as privacy.md commits to. The report endpoint is closed unless a token is set.
+- **Right or wrong:** a change to privacy.md, made in the open. That file is updated in the same pull request.
+- **Cut or added:** cut "nothing the student types leaves the page". Added the minimal storage and the closed report.
+
+## 28. Next decision: run round 1 of user testing on the app
+**30 November 2026.** Proposed, **team to confirm and assign**.
+
+- **Why:** every test that would tell us whether MatchWise works needs real students, and none has used it yet.
+- **What we want to validate:** the riskiest assumption, that students judge the shortlist as accurate. Metric and rule unchanged: median fit rate, 70% to pass.
+- **What has to happen first:** deploy the app (prototype/matchwise/DEPLOY.md), replace the seed job boards with US intern employers, re-check the hand-checked postings, then run round 1 with at least 3 real students ([user-testing/round-1.md](user-testing/round-1.md)), change one thing, and retest ([user-testing/round-2.md](user-testing/round-2.md)).
+- **The decision it feeds:** the three-branch rule in validation.md. Continue, rewrite the matching rules, or stop.
+
+## 29. Up to 10 jobs per shortlist, not 5
+**30 November 2026.** Team decision, taken in the final presentation deck. Replaces R10 (five openings) in [requirements.md](../specs/2026-10-08-verified-shortlist/requirements.md).
+
+- **Why:** the Persona rehearsal flagged that five results may read as a weak search, and the deck commits to up to 10.
+- **What we wanted to validate:** nothing yet. No student has seen either size.
+- **Result:** `SHORTLIST_SIZE` is 10 and the live-check cap is 20 (`src/lib/match.ts`), each with a test. A search checks at most 20 links one after another, with a 10-second timeout each, so the worst case is longer than before.
+- **Right or wrong:** open. "Up to" matters: the first real search, marketing in New York for a junior, returned 4 (see [docs/presentation-numbers.md](../docs/presentation-numbers.md)).
+- **Cut or added:** cut the fixed five. Added the larger cap.
+
+## 30. Recent graduates are served, not only current undergraduates
+**30 November 2026.** Team decision, taken in the deck. Widens [mission.md](../specs/mission.md) "US undergraduates" to early-career job seekers in the US: students and recent graduates.
+
+- **Why:** the deck's customer is early-career job seekers, and 42% of recent graduates are underemployed (mission.md, New York Fed).
+- **What we wanted to validate:** nothing yet. No recent graduate has been interviewed or tested.
+- **Result:** "Recent graduate" is a fifth year option. A recent graduate is left out of postings that name a current class year, and shown where the posting names graduates or names no year. Current students are treated as before. Tests in `verify.test.ts` and `match.test.ts`.
+- **Right or wrong:** open. All our evidence (survey, interviews, personas) is from students. The non-goal "no experienced hires" still holds.
+- **Cut or added:** added the option and the rule.
+
+## 31. The main metric is "saved at least one job I would apply to", pilot target 11 of 15
+**30 November 2026.** Team decision, taken in the deck. Replaces the median fit rate of 70% across five students as the one metric in [experiment-card.md](experiment-card.md) v0.2 and [validation.md](../specs/2026-10-08-verified-shortlist/validation.md).
+
+- **Why:** a saved job is a behaviour, closer to what we want students to do than a "fits me" judgement.
+- **What we want to validate:** that at least 11 of 15 pilot testers open their shortlist and save at least one job they would apply to. Safety checks alongside it: every link works, no made-up details, shortlist in under 3 minutes.
+- **Result:** each card has "Save — I'd apply". The mark stores `saved`, the run stores seconds from the first answer to the shortlist, and `/api/report` gives testers with a saved job, total testers and the median seconds. With no accounts, one search session counts as one tester. The fit rate is still computed and reported. It is no longer the pass rule.
+- **Right or wrong:** changed **before** any tester, which is the only honest time to change a pass rule. The 11 of 15 threshold has no evidence behind it yet, and the pilot has not run.
+- **Cut or added:** cut the fit rate as the pass rule. Added the save mark, the timing and the report fields.
+
+## 32. Price: $4.99 once, paid by the job seeker, replacing the university licence
+**30 November 2026.** Team decision, taken in the deck. Replaces Funnel B's university licence in [market-research.md](market-research.md), which test run 02 had already contradicted (Handshake charges universities about $8,000 against our assumed $18,000).
+
+- **Why:** no careers office has been contacted (0 of 2), and run 02 undercut the licence price.
+- **What we want to validate:** whether a job seeker pays $4.99. Nothing in the app charges anyone yet.
+- **Right or wrong:** open, and unevidenced. The payment questions were cut from the survey ([survey.md](survey.md)), and the one cost remark came from a single respondent answering "money". **Against it:** 16 of 21 survey respondents (76%) said they would use it through their university, the channel this drops. Paid by the job seeker keeps the non-goal intact: no employer pays to appear.
+- **Cut or added:** cut the university licence as the revenue line. No payment is built.
+
+## 33. Real job boards, and the E-Verify rule tightened by the answer key
+**30 November 2026.** Claude Code, asked by José. Closes the open point in entry 25.
+
+- **Result:** `boards.ts` now lists 15 US employers whose public board API answered on 30 November with early-career postings. Most of those postings state nothing about work authorisation, so entry 26 leaves them out: see the counts in [docs/presentation-numbers.md](../docs/presentation-numbers.md). Scoring the rules against run 01's 12 verdicts found one miss (Constellation Brands, an E-Verify sentence read as "will not sponsor"). The rule was fixed: [run 05](test-runs/run-05-ground-truth.md), second run.
+- **Right or wrong:** entry 26's cost is now visible: most tech-company postings are left out. The team should decide whether to keep it.
+
+## 34. Field and location are picked from lists; the field is matched on the title only
+**30 November 2026.** Asked by José; Claude Code built it. Team to confirm.
+
+- **Why:** free text let anything through ("intern", "Madrid"), and search (a) showed the description-matching problem: a marketing search returned a Tax Intern and a Software Engineering Intern because "marketing" appeared somewhere in their descriptions.
+- **Result:** the field is one of 10 options and the location one or more of 10, each mapped to keywords or aliases in `src/lib/fields.ts` and `src/lib/locations.ts`. The API refuses any other value. The field's keywords are matched as whole words **on the title only**. Still four questions (R1). Los Angeles no longer matches every ", CA" location (it caught San Mateo and "Toronto, ON, CA"); Austin is new and matches "austin" only.
+- **Right or wrong:** the same marketing search now returns 0 cards instead of 4 wrong ones. More honest, and it shows how thin our boards are for marketing. Title-only matching will miss a role whose title hides the field. Bay Area aliases still miss San Mateo (Roblox, Verkada).
+- **Cut or added:** cut free text and description matching. Added the two lists and 9 tests.
+
+## 35. Location is free text again; "open to remote" is its own yes/no question
+**30 November 2026.** Asked by José; Claude Code built it. Team to confirm. Replaces the location half of entry 34.
+
+- **Why:** a list of ten places ruled out every other city, and putting Remote in the list made it read like a place.
+- **Result:** the location is typed (any city, state or region, several separated by commas). Common names map to the known aliases ("NYC", "LA", "DC", "Bay Area", "anywhere in the US"); anything else is matched as a whole word, so "Denver" works and "LA" does not match "Atlanta". A separate question asks "Are you open to remote jobs?". Yes adds remote postings; with yes, the place may be left empty for a remote-only search. "Anywhere in the US" no longer counts remote postings.
+- **This changes R1.** The intake now has **five** questions, not four ([requirements.md](../specs/2026-10-08-verified-shortlist/requirements.md) R1, [privacy.md](privacy.md)). The new answer is a yes/no and identifies no one. The field stays a list.
+- **Right or wrong:** open. Few postings on our boards are remote: 7 of 267 early-career postings name remote, 3 of them state work authorisation, so a remote-only search will usually be empty.
