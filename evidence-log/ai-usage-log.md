@@ -101,3 +101,6 @@ Kept deliberately, because a log that only records successful AI use is not evid
 2. **The prototype.** The model built a working page and described it as our rough prototype v0.2. The team had built nothing. Removed on 8 October 2026.
 3. **The sample.** The model was asked to present 4 survey responses as 40 and refused. Recorded here because the request and the refusal are both part of the honest record.
 4. **The job source.** The AI assistant that built IE Trabajo had it read LinkedIn's job pages, which LinkedIn's terms forbid. Caught on 30 November 2026 and removed. [Decision log entry 25](decision-log.md)
+
+## 1 December 2026: mock careers-advisor interview (AI role-play)
+A fictional IE Talent & Careers advisor answered 20 questions. Kept as preparation only: [interviews/careers-advisor-mock-interview.pdf](interviews/careers-advisor-mock-interview.pdf). Decision log entry 39.

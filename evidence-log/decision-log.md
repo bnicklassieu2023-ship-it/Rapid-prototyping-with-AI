@@ -349,3 +349,19 @@ It exists because a venture log that only records what we built reads as a list 
 - **Result:** 19 students used the live prototype. 17 had no complaint. 2 said the CV scanner was too harsh: it said tasks in their target jobs would largely be taken over by AI. They checked other sources, which disagreed. [Round 1](user-testing/round-1.md).
 - **Right or wrong:** the flow assumption held. Our scanner was wrong in tone for 2 of 19: the labels leaned on the harshest estimates.
 - **Cut or added:** changed the exposure labels to draw on less harsh, more conservative sources. Retest owed: [round 2](user-testing/round-2.md).
+
+## 38. Business model: universities 8,000 USD a year, private users 4.99 USD a month
+**1 December 2026.** Team decision (Linda). Replaces entry 32 (4.99 USD once, job seeker only).
+
+- **Why:** two customers. Universities buy a yearly licence so all their students use it free; job seekers without a licence pay monthly.
+- **What we want to validate:** that a careers office pays 8,000 USD a year, and that private US job seekers pay 4.99 USD a month.
+- **Result:** not tested. The university channel has support: 16 of 21 survey respondents would use it through their university. The 8,000 figure is Handshake's reported price (run 02), not a quote from a buyer. The survey did not ask about willingness to pay, so 4.99 a month is a hypothesis, not a survey result.
+- **Right or wrong:** open. The mock advisor role-play suggests a second tool should cost well below the main platform.
+- **Cut or added:** cut "4.99 USD once". Added the university licence back and a monthly private price. Full model: [pricing-and-metrics.md](pricing-and-metrics.md).
+
+## 39. Mock careers-advisor interview logged as role-play
+**1 December 2026.** Interview prepared by Mateo on 30 November; added to the repo by Linda's Claude session.
+
+- **Why:** rehearse the careers-office conversation we still owe (0 of 2).
+- **Result:** [interviews/careers-advisor-mock-interview.pdf](interviews/careers-advisor-mock-interview.pdf). The advisor is fictional. Directions to test: verification and the visa line are what an office would buy; free pilot first; price well below the main platform; 4 of 5 cards must fit.
+- **Right or wrong:** preparation, not evidence. No assumption status changes because of it (AGENTS.md rule 3).
