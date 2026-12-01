@@ -331,3 +331,21 @@ It exists because a venture log that only records what we built reads as a list 
 - **Result:** the location is typed (any city, state or region, several separated by commas). Common names map to the known aliases ("NYC", "LA", "DC", "Bay Area", "anywhere in the US"); anything else is matched as a whole word, so "Denver" works and "LA" does not match "Atlanta". A separate question asks "Are you open to remote jobs?". Yes adds remote postings; with yes, the place may be left empty for a remote-only search. "Anywhere in the US" no longer counts remote postings.
 - **This changes R1.** The intake now has **five** questions, not four ([requirements.md](../specs/2026-10-08-verified-shortlist/requirements.md) R1, [privacy.md](privacy.md)). The new answer is a yes/no and identifies no one. The field stays a list.
 - **Right or wrong:** open. Few postings on our boards are remote: 7 of 267 early-career postings name remote, 3 of them state work authorisation, so a remote-only search will usually be empty.
+
+## 36. A second prototype with a CV scanner becomes the demo version
+**1 December 2026.** Built by Rio with Claude; recorded by Linda's Claude session.
+
+- **Why:** the team wanted the product to start from the CV, like Tessera, with no forms first. The first build ([prototype/matchwise](../prototype/matchwise/README.md)) asks five questions.
+- **What we want to validate:** that students can drop in a CV and get a useful AI report and shortlist with no extra steps.
+- **Result:** live at https://matchwise-rio-efba.vercel.app. Four build rounds in [prototype/matchwise-cv/BUILD_PROCESS.md](../prototype/matchwise-cv/BUILD_PROCESS.md). Jobs are demo data with fictional employers.
+- **Right or wrong:** open. The CV version is easier to use, but its jobs are not live. The first build still holds the live boards, the answer key (11 of 12) and the 33 tests.
+- **Cut or added:** added the CV scanner and the AI exposure report. Kept the first build as the live-data record. Source files still owed by Rio.
+
+## 37. User testing with 19 students; exposure labels moved to conservative sources
+**1 December 2026.** Reported by Linda.
+
+- **Why:** the course asks for at least one real testing round and one change based on it.
+- **What we want to validate:** that students can complete the flow and trust what it tells them.
+- **Result:** 19 students used the live prototype. 17 had no complaint. 2 said the CV scanner was too harsh: it said tasks in their target jobs would largely be taken over by AI. They checked other sources, which disagreed. [Round 1](user-testing/round-1.md).
+- **Right or wrong:** the flow assumption held. Our scanner was wrong in tone for 2 of 19: the labels leaned on the harshest estimates.
+- **Cut or added:** changed the exposure labels to draw on less harsh, more conservative sources. Retest owed: [round 2](user-testing/round-2.md).

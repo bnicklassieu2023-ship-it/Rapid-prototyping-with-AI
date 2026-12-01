@@ -1,44 +1,35 @@
-# User testing, round 1: the app with real students
+# User testing, round 1: the CV-scanner prototype with real students
 
-**Status: NOT RUN. 0 of 3 minimum.**
-
-This is [test run 03](../test-runs/run-03-student-trust-test.md) run on the MatchWise app instead of paper cards (decision log entry 24). Metric, threshold and decision rule are unchanged.
+**Status: RUN. 19 students.** Reported by Linda Oetjen, 1 December 2026, on the version at https://matchwise-rio-efba.vercel.app ([prototype/matchwise-cv](../../prototype/matchwise-cv/README.md)).
 
 | Field | Detail |
 |---|---|
-| Who | At least 3 real undergraduates, 7 if possible. Not team members. Synthetic personas never count |
-| Metric | Fit rate: cards marked "fits me" ÷ cards shown. One number per student |
-| Pass | Median fit rate of at least 70% across at least 5 students. With 3 or 4, report each as a case |
-| Where the numbers come from | `GET /api/report` on the deployed app (see prototype/matchwise/DEPLOY.md). Copy the result into the table below |
-| Consent | As in [../recruitment.md](../recruitment.md), before any recording |
-
-## Before the first session
-
-- [ ] App deployed and a full session tried by a team member
-- [ ] `boards.ts` lists US employers that hire interns in the fields testers will ask for
-- [ ] Every row in `data/manual-postings.json` re-checked, with `checkedOn` updated
-- [ ] Report token set and the report opened once
-
-## Protocol, 15 minutes per student
-
-1. Give them the link. Say only: "Answer the four questions and look at what comes up."
-2. Do not explain or defend any card. If asked "is this a good match?", say "what do you think?"
-3. They mark every card "fits me" or "does not fit me" and give the reason in the app.
-4. Two closing questions, written down, not scored: "Would you use this as a first filter?" and "What would stop you using it?"
-5. Write down anything they got stuck on, word for word. That list decides the one change for round 2.
+| Who | 19 different students. Not team members. IE classmates count as pilot users, not our US target |
+| What they did | Used the live prototype on their own: added a CV (or answered the 4 questions), read the AI report, looked at the shortlist |
+| What we asked | Did it work? What would you change? |
 
 ## Results
 
-| # | Date | Year | Cards shown | Fits me | Fit rate | Main rejection reason | Stuck on | Would use (not scored) |
-|---|---|---|---|---|---|---|---|---|
-| 1 | | | | | | | | |
-| 2 | | | | | | | | |
-| 3 | | | | | | | | |
+| Outcome | Students |
+|---|---|
+| Worked as expected, no complaint | 17 of 19 |
+| Complaint: the CV scanner was too harsh | 2 of 19 |
 
-**Median fit rate: not yet calculated. n = 0.**
+**The 2 complaints, in short.** The AI report labelled tasks in their target jobs as "High automation exposure", meaning AI could take most of them over. Both disagreed. Both checked other sources on their own, and those sources did not support the label either.
 
-## What we change for round 2
+## What this told us
 
-One change, chosen from the rejection reasons and the "stuck on" column. Written here before round 2 starts:
+- The core flow works for students: CV in, report and shortlist out, no blocking step.
+- Trust is fragile on the AI report, the same way it is on job matches (survey: 14 of 21 trust a tool more when it explains why). A label that feels too harsh makes people go and check elsewhere.
+- The scanner's labels came from the harshest end of the published estimates.
 
-> (not yet decided)
+## The one change for round 2
+
+> Draw the automation-exposure labels from less harsh, more conservative sources, so a task is only called "High automation exposure" when the evidence for it is strong.
+
+Recorded in [round-2.md](round-2.md) and [decision log entry 37](../decision-log.md).
+
+## Still to add
+
+- Session date(s) and who ran them.
+- The two complaints in the students' own words, and which tasks were labelled.
